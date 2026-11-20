@@ -1,0 +1,94 @@
+name: Source and package checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unprivileged checks (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Native helper compilation and manual-page tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends gcc make libc6-dev zlib1g-dev mandoc
+      - name: Source syntax, payload exclusions and pinned runtime bytes
+        run: python scripts/check_repository.py
+      - name: Unit, semantic-format and failure-path regressions
+        run: make check
+      - name: Actual owned PTY relay (no namespace entry or CRIU restore)
+        run: timeout 30s python -I -B src/runtime/native_client.py selftest
+      - name: Source release and staged installation
+        run: |
+          make dist
+          make check-install
+          make aur-local
+      - name: Man-page syntax
+        run: mandoc -T lint -W warning man/*.5 man/*.7 man/*.8
+
+  arch-package:
+    name: Arch makepkg in an unprivileged build user
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install tools and runtime package dependencies
+        run: pacman -Syu --noconfirm --needed python git tmux nano readline systemd util-linux
+      - name: Root-only bootstrap regressions inside this disposable container
+        run: make check
+      - name: Prepare local recipe and isolated build account
+        run: |
+          useradd --create-home --shell /bin/bash package-builder
+          make aur-local
+          install -d -m 0755 -o package-builder -g package-builder /home/package-builder/build
+          cp -a dist/local-aur/. /home/package-builder/build/
+          chown -R package-builder:package-builder /home/package-builder/build
+      - name: Build package and verify .SRCINFO
+        run: |
+          runuser -u package-builder -- bash -c 'cd /home/package-builder/build && makepkg --printsrcinfo > actual.SRCINFO && diff -u .SRCINFO actual.SRCINFO && makepkg --cleanbuild --noconfirm'
+      - name: Inspect payload without installing or initializing state
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packages=(/home/package-builder/build/*.pkg.tar.zst)
+          test "${#packages[@]}" = 1
+          bsdtar -tf "${packages[0]}" > /tmp/package-members.txt
+          if grep -Eq '^(\./)?(srv/|usr/local/)' /tmp/package-members.txt; then
+            echo 'Package must not install operational state or usr/local files' >&2
+            exit 1
+          fi
+          grep -Eq '^(\./)?usr/bin/arch-m2m$' /tmp/package-members.txt
+          grep -Eq '^(\./)?usr/share/man/man8/arch-m2m-native\.8(\.gz)?$' /tmp/package-members.txt
+          grep -Eq '^(\./)?usr/share/man/man8/arch-m2m\.8(\.gz)?$' /tmp/package-members.txt
+          grep -Eq '^(\./)?usr/lib/arch-m2m/semantic/native/trace_injection\.h$' /tmp/package-members.txt
+          grep -Eq '^(\./)?usr/lib/arch-m2m/semantic/adapters/bash/abi/layouts\.json$' /tmp/package-members.txt
+          grep -Eq '^(\./)?usr/lib/arch-m2m/semantic/adapters/tmux/grid_native\.c$' /tmp/package-members.txt
+          if grep -Eq '(__pycache__|/live_probe\.py|/probe_import\.py|\.private)' /tmp/package-members.txt; then
+            echo 'Package contains a cache, private record or test-only semantic probe' >&2
+            exit 1
+          fi
+          python -c 'from pathlib import Path; assert not Path("/srv/arch-m2m/native").exists(), "CI build initialized operational state"'

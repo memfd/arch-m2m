@@ -1,0 +1,16 @@
+{
+  "verified_on": "2026-11-16",
+  "method": "git ls-remote over HTTPS against the named official repository",
+  "actions": {
+    "actions/checkout": {
+      "ref": "refs/tags/v6",
+      "commit": "d23441a48e516b6c34aea4fa41551a30e30af803",
+      "repository": "https://github.com/actions/checkout.git"
+    },
+    "actions/setup-python": {
+      "ref": "refs/tags/v6",
+      "commit": "ece7cb06caefa5fff74198d8649806c4678c61a1",
+      "repository": "https://github.com/actions/setup-python.git"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.pkg.tar.*
+*.img
+*.core
+*.log
+*.private*
+checkpoints/
+instances/
+id_rsa*
+id_ed25519*
+.env

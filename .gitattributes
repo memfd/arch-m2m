@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.patch text eol=lf
+src/runtime/* text eol=lf
+# Unified-diff context includes significant leading and blank-line spaces.
+patches/criu/*.patch -whitespace
+docs/wiki/assets/*.png binary
