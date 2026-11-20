@@ -1,0 +1,6 @@
+Original Python source, tests, documentation and packaging: MIT (root LICENSE).
+patches/criu/*.patch: GPL-2.0-only, matching the modified upstream CRIU files.
+The unchanged upstream notice and license are in CRIU-COPYING.
+tmux-derived grid decoding/layout declarations: ISC, with upstream notices
+retained in the source and TMUX-ISC. Their original surrounding code is MIT.
+No CRIU executables, Arch packages, private checkpoints, user histories or SSH keys are part of this repository.

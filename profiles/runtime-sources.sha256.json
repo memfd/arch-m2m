@@ -1,0 +1,17 @@
+{
+  "profile": "arch-x86_64-20261116",
+  "toolkit_files": {
+    "host_control.py": "4761cd2e290666ed8b1887f809bf3e3e9e96b673d2a5acc634970c216ad7f6a9",
+    "host_init.py": "c8efe30311f42afd194997c07240bce23ac6e05c77ea7c9eb874e602c4ad8e8b",
+    "host_restore_hook.py": "4e3d062f55a63405a3aaeb5592953b2e158fc3d0e8f38bbb1f5092d226615126",
+    "snapshot_worker.py": "8f52e449f105280e841b2f97f4f1feff3369d48c2d2dac1df2b4f38303483f84",
+    "native_client.py": "ecee34c30804a0f36e847367635f8e86086bb6774aa67e1eee856d4304da118c",
+    "nano_stat_rebind.py": "acf623f2240429fa3e9aaf593adb2918e4ef1973a35fb2117429da4e8a55e371",
+    "nano93-stat-layout.json": "aa279cf87e5368de391a0db429f2b160473c22f1ac56e7ae98d60b5d494b2785",
+    "filesystem_bundle.py": "73804bfd2708e8cf039230ce5ebf2988ed99f165d4ab8004f450e13760b9b014",
+    "runtime_file_profile.py": "dcfa48374718647ecc6b4c2b963db95b61327cca8117a23fe68dac449b881718",
+    "package_manifest.py": "7f7517e4ce0d992958f7e93f1c9f65ce4c1ea8006c85e132f1b2eb63728cc720",
+    "bash_idle_profile.py": "526ff8658ccf4d00adbbee91ffa61e554383819d5a738d8ad14317d580c48bc4",
+    "bash-idle-layout.json": "5132bc626eadb898b2ee75cebff5fc0fca82e48792f03d0c8ac6c81893ec5931"
+  }
+}

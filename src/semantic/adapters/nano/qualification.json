@@ -1,0 +1,325 @@
+{
+  "adapter": "nano-9.3",
+  "all_owned_fixture_processes_retired": true,
+  "code_sha256": {
+    "__init__.py": "886a0876d3ad82b6637ca65de7af00073f36b11b97b06b15062ee2087aca6473",
+    "adapter.py": "39911ad776139817b9d89807a00caf931ac354d4c52b4b570b0360d1042cc2c9",
+    "boundary-layout.json": "4902f48893871c341933984c63b83285ec76a5ecf896778521361efa7230120e",
+    "boundary.py": "5f080da82d551572373f4ae21f0d58d5adf9b4caac9082c0c623474163efae23",
+    "driver.py": "62813021f69bfb9a9158197bbda558c5cb86f2ebd816259d4727c527eb2d6941",
+    "gdb_transport.py": "6ee2ac312700329d8c6a0da5ebab6567680649d884ff52a2fd5f6d81f443a122",
+    "layout.json": "5d6d55ef6e00ee0efa820d317432a5cbbdd0947d0247aa25a185b70b4da64ed8",
+    "live_probe.py": "bb8110c265f6a25ede9d15e8a1c2db5dc1a44291406aca66cb282b173280c076",
+    "worker_gdb.py": "aef4c73ebcb1e567dd6fdba281e577a916484c75b717bfc69d641231c7b60b5f"
+  },
+  "cross_vendor_cases": [
+    {
+      "actions": [
+        {
+          "action": "undo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "play-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "new-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "utf8",
+          "semantic_equal": true
+        }
+      ],
+      "cpu": {
+        "emulated": false,
+        "vendor": "AuthenticAMD"
+      },
+      "exit_and_tty_equal": true,
+      "initial_semantic_equal": true,
+      "mode": "import",
+      "only_semantic_data_transferred": true,
+      "raw_cpu_state_or_images_transferred": false,
+      "resize_equal": true,
+      "save_bytes_equal": true,
+      "source_cpu": {
+        "emulated": false,
+        "vendor": "GenuineIntel"
+      },
+      "source_registers_or_stack_imported": false,
+      "status": "NANO_NATIVE_CROSS_VENDOR_PASS"
+    },
+    {
+      "actions": [
+        {
+          "action": "undo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "play-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "new-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "utf8",
+          "semantic_equal": true
+        }
+      ],
+      "cpu": {
+        "emulated": false,
+        "vendor": "GenuineIntel"
+      },
+      "exit_and_tty_equal": true,
+      "initial_semantic_equal": true,
+      "mode": "import",
+      "only_semantic_data_transferred": true,
+      "raw_cpu_state_or_images_transferred": false,
+      "resize_equal": true,
+      "save_bytes_equal": true,
+      "source_cpu": {
+        "emulated": false,
+        "vendor": "AuthenticAMD"
+      },
+      "source_registers_or_stack_imported": false,
+      "status": "NANO_NATIVE_CROSS_VENDOR_PASS"
+    }
+  ],
+  "cross_vendor_cleanup": [
+    {
+      "empty_groups_removed": [
+        "cross-intel-amd-1794836265294960873"
+      ],
+      "host_role": "intel",
+      "status": "OWNED_CROSS_PROCESSES_ABSENT"
+    },
+    {
+      "empty_groups_removed": [],
+      "host_role": "amd",
+      "status": "OWNED_CROSS_PROCESSES_ABSENT"
+    }
+  ],
+  "cross_vendor_scope": "ExactNano9.3+Archuserspace; syntheticownedmain-editor state; no wholeprocess-tree/CRIUclaim",
+  "cross_vendor_validated": true,
+  "initial_same_host_vendor": "GenuineIntel",
+  "native_cases": [
+    {
+      "actions": [
+        {
+          "action": "undo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "play-recorded-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "new-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "utf8-edit",
+          "semantic_equal": true
+        }
+      ],
+      "generic_driver": "NANO_NATIVE_GRAPH_IMPORTED",
+      "initial_semantic_equal": true,
+      "main_boundary": "NANO_MAIN_INPUT_BOUNDARY_VERIFIED",
+      "normal_exit": true,
+      "private_text_printed": false,
+      "recorded_macro_and_indentation_group": true,
+      "resize_semantics_equal": true,
+      "saved_bytes_equal": true,
+      "saved_sha256": "90427d95c7e266ad58db8df4945608596db957a1315d773e6e7c1e300fcf3fd1",
+      "screen_sha256": "2562fe81d53dd6e33d2fa88b787fb525219007b47be5855bd9d7442dc7286883",
+      "signal_stop_continue_used": false,
+      "source_digest": "b625a808031c89e8917ea2f99dd12429d9f79405b9a4d098b36ce004114c2dc5",
+      "source_user_state_accessed": false,
+      "status": "NANO_SEMANTIC_NATIVE_ROUNDTRIP_PASS",
+      "syntax": false,
+      "synthetic_only": true,
+      "test_only_relative_CWD_relocation": true,
+      "tty_exit_matches_unmigrated_source": true,
+      "tty_exit_nonbaud_controls_and_numeric_baud_match_original": true,
+      "verbatim_boundary_rejected": true
+    },
+    {
+      "actions": [
+        {
+          "action": "undo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-indent",
+          "semantic_equal": true
+        },
+        {
+          "action": "play-recorded-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-macro",
+          "semantic_equal": true
+        },
+        {
+          "action": "new-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-cut",
+          "semantic_equal": true
+        },
+        {
+          "action": "paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "undo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "redo-paste",
+          "semantic_equal": true
+        },
+        {
+          "action": "utf8-edit",
+          "semantic_equal": true
+        }
+      ],
+      "generic_driver": "NANO_NATIVE_GRAPH_IMPORTED",
+      "initial_semantic_equal": true,
+      "main_boundary": "NANO_MAIN_INPUT_BOUNDARY_VERIFIED",
+      "normal_exit": true,
+      "private_text_printed": false,
+      "recorded_macro_and_indentation_group": true,
+      "resize_semantics_equal": true,
+      "saved_bytes_equal": true,
+      "saved_sha256": "90427d95c7e266ad58db8df4945608596db957a1315d773e6e7c1e300fcf3fd1",
+      "screen_sha256": "434c495836b2a2dbacaeacc86f6cf7f49d017e0631857217df974362b24b6a46",
+      "signal_stop_continue_used": false,
+      "source_digest": "69520b195cceaa3e68ffeec36a007264d451122de9c40452e7759732427ad367",
+      "source_user_state_accessed": false,
+      "status": "NANO_SEMANTIC_NATIVE_ROUNDTRIP_PASS",
+      "syntax": true,
+      "synthetic_only": true,
+      "test_only_relative_CWD_relocation": true,
+      "tty_exit_matches_unmigrated_source": true,
+      "tty_exit_nonbaud_controls_and_numeric_baud_match_original": true,
+      "verbatim_boundary_rejected": true
+    }
+  ],
+  "no_source_addresses_or_buffers_in_this_report": true,
+  "schema": 1,
+  "source_target_executable_sha256": "6e4c1da52005cc20b4d2514382e7a5d416ec0fe3afc9d8d212de0454b12e6e0c",
+  "source_user_data_accessed": false,
+  "status": "NATIVE_MODULE_BIDIRECTIONAL_INTEL_AMD_QUALIFIED",
+  "tests": "17 unit tests; two actual source/target native semantic roundtrips",
+  "whole_tree_resource_roundtrip_claimed": false
+}

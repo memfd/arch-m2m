@@ -1,0 +1,244 @@
+.\" SPDX-License-Identifier: MIT
+.TH ARCH-M2M-NATIVE 8 "2026-11-20" "arch-m2m 0.3.0" "System Administration"
+.SH NAME
+arch-m2m-native \- access and checkpoint a managed native Arch tmux instance
+.SH SYNOPSIS
+.B arch-m2m native
+.B \-\-help
+.br
+.B arch-m2m native doctor
+.RB [ \-\-json ]
+.br
+.B arch-m2m native init \-\-criu\-runtime
+.I DIRECTORY
+.br
+.B arch-m2m native
+.RB [ \-\-instance " INSTANCE" ]
+.BR "ls" " | " "status"
+.br
+.B arch-m2m native
+.RB [ \-\-instance " INSTANCE" ]
+.B attach
+.RI [ SESSION ]
+.RB [ \-\-read\-only ]
+.RB [ \-\-ignore\-size ]
+.br
+.B arch-m2m native
+.RB [ \-\-instance " INSTANCE" ]
+.B cli \-\-
+.I TMUX-COMMAND ...
+.br
+.B arch-m2m native
+.RB [ \-\-instance " INSTANCE" ]
+.B save
+.I CHECKPOINT
+.br
+.B arch-m2m native verify
+.I CHECKPOINT
+.br
+.B arch-m2m native restore
+.I CHECKPOINT
+.B \-\-name
+.I NEW-INSTANCE
+.RB [ \-\-use ]
+.br
+.B arch-m2m native use
+.I INSTANCE
+.br
+.B arch-m2m native
+.BR "checkpoints" " | " "instances"
+.br
+.B arch-m2m
+.I COMMAND ...
+.SH DESCRIPTION
+.B arch-m2m native
+manages an already validated process tree containing tmux, interactive Bash,
+and supported nano editors. It uses native Arch executables and a pinned,
+patched CRIU runtime. It does not adopt an arbitrary existing tmux PID.
+A verified seed checkpoint is required for the first restore and is not
+included in the source package.
+.PP
+The top-level arch-m2m commands exports supported application data and constructs fresh native
+targets. It has its own state root, ownership requirements and ABI profiles; see
+.BR arch-m2m (8).
+The commands below describe the original managed CRIU backend.
+.PP
+A checkpoint is saved state on disk. An instance is a running tree restored
+from a checkpoint. The default selects which existing instance commands
+address. Selecting an instance does not create a checkpoint or restore it.
+.PP
+Run operational commands as root from the host's initial systemd namespace,
+outside the managed tmux instance. Package help, version information, and
+the read-only environment report do not require an initialized state root.
+.SH COMMANDS
+.TP
+.B doctor [\-\-json]
+Check the shipped Linux/x86-64 profile, Python features, required host tools,
+installed ELF hashes, and available configured runtime/state information.
+The report is read-only. Success does not verify a particular checkpoint,
+replace its CPU check, or prove a restore on another machine.
+.TP
+.B init \-\-criu\-runtime DIRECTORY
+Initialize a fresh private state root using packaged control sources and an
+already extracted, verified CRIU runtime directory. The directory must contain
+.BR bin/criu ,
+.BR run-criu ,
+.BR runtime-manifest.json ,
+and its library closure. The approved binary, interpreter and library hashes
+must match. Only safe internal library symlinks are accepted.
+Existing state is refused; there is no implicit upgrade, overwrite or adoption.
+This command does not create a seed checkpoint or start tmux.
+.TP
+.B ls
+List all sessions in the selected instance.
+.TP
+.B status
+Report ownership, process-tree liveness, application count and freezer state.
+A running unsupported application can leave tmux alive while preventing save.
+An alive report is not a complete checkpoint preflight.
+.TP
+.B attach [SESSION] [\-\-read\-only] [\-\-ignore\-size]
+Attach through a client in the instance's PID, mount and time namespaces with
+an owned private terminal. Use the configured tmux prefix and detach binding
+to leave the client. The optional read-only and ignore-size flags are passed
+to the native tmux client; existing window sizing policies are not rewritten.
+.TP
+.B cli \-\- TMUX-COMMAND ...
+Run a noninteractive native tmux command against the selected socket.
+For a new session that should not attach, include tmux's
+.B \-d
+option. Use
+.B attach
+for interactive attachment. Global socket overrides are not accepted here.
+.TP
+.B save CHECKPOINT
+Save the selected managed tree under a new checkpoint name. All clients must
+be detached and applications must satisfy the supported idle profile.
+The controller uses an exclusive operation lock, freezes its application
+cgroup without a stop signal, saves CRIU images and bounded files, and then
+requests thaw. The source tree remains running after a successful save.
+An existing checkpoint name is never replaced.
+.TP
+.B verify CHECKPOINT
+Verify images, file metadata, evidence and required parent checkpoints,
+installed ELF/package contents, pinned toolkit and CRIU closure, and CPU
+compatibility. This command does not start processes. A successful verify
+is not a functional restore test.
+.TP
+.B restore CHECKPOINT \-\-name NEW-INSTANCE [\-\-use]
+Restore into a new instance. Existing instances are not overwritten.
+Resources and native application readiness are checked before activation.
+A failed newly restored instance may remain frozen with diagnostic reports.
+With
+.BR \-\-use ,
+select the instance only after successful activation.
+.TP
+.B use INSTANCE
+Validate and select an already running, activated and unfrozen instance.
+This does not save, restore or stop processes.
+.TP
+.B checkpoints
+List checkpoint metadata and distinguish incomplete or mismatched toolkit
+records. The catalog does not read and verify all image bytes; use
+.B verify
+before restoration.
+.TP
+.B instances
+List stored instance records, including stopped, frozen and previous-boot
+instances. A directory can survive a reboot after its processes are gone.
+.SH OPTIONS
+.TP
+.B \-\-instance INSTANCE
+Select an instance for access or save without changing the default.
+Place this option before the action. It is not used with restore; restore
+uses
+.B \-\-name
+for the new instance.
+.PP
+Instance and checkpoint names are short names, not paths. They must match
+.BR [a-z0-9][a-z0-9_-]{0,45} .
+Session names are passed to tmux separately and do not use this naming rule.
+.SH REQUIREMENTS
+Linux x86-64, root for operational commands, systemd in the initial host
+namespace, cgroup v2 with freezer support, namespace tools, the approved
+application ABI profile, a compatible kernel and CPU, and the exact CRIU
+runtime with the fds64 and early-ctty patches are required.
+Stock CRIU is not a substitute for the approved runtime.
+.SH FILES
+.TP
+.I /usr/lib/arch-m2m/
+Package-owned launchers, profile data and control source templates.
+.TP
+.I /srv/arch-m2m/native/
+Private operational state. The native controller validates this path. Package installation does not populate or upgrade this directory.
+.TP
+.I /srv/arch-m2m/native/default-instance.json
+Selected instance name; it is not a process snapshot.
+.TP
+.I /srv/arch-m2m/native/instances/INSTANCE/
+Owner identity, configuration, private file projections and operation reports.
+.TP
+.I /srv/arch-m2m/native/checkpoints/CHECKPOINT/
+CRIU images, filesystem assets, manifests, validation evidence and captured
+toolkit files. Copy the whole checkpoint and retain its required ancestors.
+.TP
+.I /srv/arch-m2m/native/runtime/
+Initialized control files. The launcher dispatches operational commands through
+the initialized state frontend; a package upgrade does not silently replace it.
+.SH EXIT STATUS
+Zero indicates command success. Nonzero indicates an error or refused operation.
+.B doctor
+returns 0 when required environment checks match, 2 for missing or incompatible
+dependencies, and 1 for an invalid profile or internal failure.
+The operational frontend normally uses 2 for guarded failures.
+.SH EXAMPLES
+Check the environment and initialize an empty deployment using a separately
+supplied approved runtime:
+.PP
+.nf
+  arch-m2m native doctor
+  sudo arch-m2m native init \-\-criu\-runtime /path/to/approved\-criu\-runtime
+.fi
+.PP
+After provisioning and verifying a seed checkpoint, restore a new instance:
+.PP
+.nf
+  sudo arch-m2m native verify seed
+  sudo arch-m2m native restore seed \-\-name work\-1 \-\-use
+  sudo arch-m2m native ls
+  sudo arch-m2m native attach mysession
+.fi
+.PP
+After detaching clients and finishing unsupported jobs, save and later restore:
+.PP
+.nf
+  sudo arch-m2m native save before\-reboot\-1
+  sudo arch-m2m native verify before\-reboot\-1
+  sudo arch-m2m native restore before\-reboot\-1 \-\-name work\-2 \-\-use
+.fi
+.SH LIMITATIONS
+The original CRIU backend is not a CPU-independent capture format.
+Its Intel-to-AMD portability is not established by passing
+.BR doctor .
+Exact image/runtime compatibility checks remain mandatory.
+.PP
+Active SSH/TCP connections, arbitrary programs in panes, background jobs,
+active Bash scripts/functions/loops/traps, unsupported descriptors and
+uncoordinated external file writers are outside this profile. Ordinary use
+of such programs in tmux is possible, but save will refuse unsupported state.
+.PP
+Only bounded saved history/editor files are bundled. Project files, SSH keys,
+remote services and the whole VM are not backed up. Changes in RAM after the
+last checkpoint do not survive a reboot. Written files can survive separately
+under an old instance's private directory.
+.PP
+There is no automatic restore at boot. Never repair a stale instance by editing
+its boot ID or PID fields, and never rewrite hashes to bypass a failed verify.
+.SH SEE ALSO
+.BR arch-m2m (7),
+.BR arch-m2m (8),
+.BR arch-m2m-profile (5),
+.BR criu (8),
+.BR tmux (1),
+.BR namespaces (7),
+.BR cgroups (7)

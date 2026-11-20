@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "backend": "native-semantic-v1",
+  "status": "FOUR_PROCESS_BIDIRECTIONAL_INTEL_AMD_QUALIFIED",
+  "synthetic_only": true,
+  "production_processes_touched": false,
+  "application_count": 4,
+  "roles": [
+    "tmux",
+    "bash",
+    "bash",
+    "nano"
+  ],
+  "profiles": {
+    "tmux": "3.8",
+    "bash": "5.3.20",
+    "readline": "8.3.6",
+    "nano": "9.3"
+  },
+  "only_semantic_application_data_transferred_between_cpus": true,
+  "source_registers_stacks_or_criu_images_transferred": false,
+  "fresh_target_native_dispatch": true,
+  "emulation_used_by_toolkit": false,
+  "temporary_helpers_unmapped": true,
+  "filesystem_security_policy": "Target-native inherited SELinux labels only; no label set/remove or portable MAC-policy transfer; native same-host proof compares exact labels/security contexts.",
+  "cases": [
+    {
+      "direction": "Intel-to-AMD",
+      "source": {
+        "architecture": "x86_64",
+        "cpu": {
+          "vendor_id": "GenuineIntel"
+        }
+      },
+      "target": {
+        "architecture": "x86_64",
+        "cpu": {
+          "vendor_id": "AuthenticAMD"
+        }
+      },
+      "status": "SEMANTIC_RESTORE_VERIFIED_AND_ACTIVE",
+      "applications_verified": 4,
+      "tmux_grid_records": 185,
+      "resources": "RESOURCES_VERIFIED",
+      "native_checkpoint": "NATIVE_CHECKPOINT_ROUNDTRIP_VERIFIED",
+      "independent_native_restore": true,
+      "behavior": {
+        "nano_exit_reaped": true,
+        "nano_saved_imported_unsaved_text": true,
+        "new_window_and_external_exec": true,
+        "parent_foreground_restored": true,
+        "pending_line_accepted_without_replay": true,
+        "production_tree_touched": false,
+        "source_function_and_variable_work": true,
+        "status": "SYNTHETIC_TREE_BEHAVIOR_VERIFIED"
+      },
+      "owned_target_retired": true,
+      "tested_code_sha256": {
+        "semantic/backend.py": "9cb7d139869a11d969c3664cff29e0de567eeced145eaf25659ba680c6022122",
+        "semantic/linux.py": "ed964c8b17a2f41cf61584e40ee473cda74d280a59d3ad13f08936f9afa14bd9",
+        "semantic/resources.py": "61df1aef79b1da4614ab5bcdf47a7a6fff288aa56df03ae4deb8ab0a67219e40",
+        "semantic/native/checkpoint.py": "12b259760740cfbbdbd748faebde0b898821056168482ce16186ace576293e26",
+        "semantic/native/pid_factory.c": "977f0c954896ec8af8b2ef82c1bac0804e0cdaad17c8427f66a5f0c4e7871acd",
+        "semantic/adapters/tmux/importer.py": "ed6a059191d13b43b67f18541dea3e696a7ece66a466b7daec9978c6ff336f40",
+        "semantic/adapters/bash/live.py": "8138096558b52499daf444d6fed3c9d1507d72e288837fb969a359e19e9f5312",
+        "semantic/adapters/nano/driver.py": "62813021f69bfb9a9158197bbda558c5cb86f2ebd816259d4727c527eb2d6941"
+      }
+    },
+    {
+      "direction": "AMD-to-Intel",
+      "source": {
+        "architecture": "x86_64",
+        "cpu": {
+          "vendor_id": "AuthenticAMD"
+        }
+      },
+      "target": {
+        "architecture": "x86_64",
+        "cpu": {
+          "vendor_id": "GenuineIntel"
+        }
+      },
+      "status": "SEMANTIC_RESTORE_VERIFIED_AND_ACTIVE",
+      "applications_verified": 4,
+      "tmux_grid_records": 185,
+      "resources": "RESOURCES_VERIFIED",
+      "native_checkpoint": "NATIVE_CHECKPOINT_ROUNDTRIP_VERIFIED",
+      "independent_native_restore": true,
+      "behavior": {
+        "nano_exit_reaped": true,
+        "nano_saved_imported_unsaved_text": true,
+        "new_window_and_external_exec": true,
+        "parent_foreground_restored": true,
+        "pending_line_accepted_without_replay": true,
+        "production_tree_touched": false,
+        "source_function_and_variable_work": true,
+        "status": "SYNTHETIC_TREE_BEHAVIOR_VERIFIED"
+      },
+      "owned_target_retired": true,
+      "tested_code_sha256": {
+        "semantic/backend.py": "9cb7d139869a11d969c3664cff29e0de567eeced145eaf25659ba680c6022122",
+        "semantic/linux.py": "ed964c8b17a2f41cf61584e40ee473cda74d280a59d3ad13f08936f9afa14bd9",
+        "semantic/resources.py": "61df1aef79b1da4614ab5bcdf47a7a6fff288aa56df03ae4deb8ab0a67219e40",
+        "semantic/native/checkpoint.py": "12b259760740cfbbdbd748faebde0b898821056168482ce16186ace576293e26",
+        "semantic/native/pid_factory.c": "977f0c954896ec8af8b2ef82c1bac0804e0cdaad17c8427f66a5f0c4e7871acd",
+        "semantic/adapters/tmux/importer.py": "ed6a059191d13b43b67f18541dea3e696a7ece66a466b7daec9978c6ff336f40",
+        "semantic/adapters/bash/live.py": "8138096558b52499daf444d6fed3c9d1507d72e288837fb969a359e19e9f5312",
+        "semantic/adapters/nano/driver.py": "62813021f69bfb9a9158197bbda558c5cb86f2ebd816259d4727c527eb2d6941"
+      }
+    }
+  ],
+  "post_matrix_finalization": {
+    "full_hardware_matrix_repeated": false,
+    "application_reconstruction_or_injection_changed": false,
+    "numeric_abi_facts_changed": false,
+    "changes": [
+      "Publish activation marker last and preserve exactly committed targets on post-publication exceptions",
+      "Check dirname in controller PATH before construction",
+      "Reject nonzero or uncertain TMOUT and non-cleared Readline timeout duration/deadline; no timer support added",
+      "Whitespace-only cleanup in Bash GDB worker and native trace header after staged diff check; Python AST unchanged and C content unchanged except final blank line"
+    ],
+    "validation": "Focused unit tests and final complete unit suite; see docs/maintainers/VALIDATION.md",
+    "final_code_sha256": {
+      "semantic/linux.py": "521a776b99e6f73ea1250279b0e5cbd150148ae416306d69ceffb89338e32578",
+      "semantic/adapters/bash/adapter.py": "0ca894e9bb87a98c30eb0272a51959cb19455a8c6a86b0fd71a65505bbf35c46",
+      "semantic/adapters/bash/validate.py": "697a33b8773a291fe9cccf614bbe6a026058bcdfb0d93ab0372dfec9bdcac4b2",
+      "semantic/adapters/bash/import_worker.gdb.py": "305fc447362e4b834450f11d34613d4469379738fa53eb46755181c6eed49e4f",
+      "semantic/native/trace_injection.h": "1a5f643da44f22e2960775d61d15f6d937bbd59fd404380c17433bb479f2d9bf"
+    }
+  },
+  "hardware_matrix_release": "0.2.0",
+  "renamed_host_qualification": {
+    "date": "2026-11-20",
+    "platform": "Intel x86-64",
+    "fixture": "four-application synthetic bundle from the original two-way hardware matrix",
+    "input_container_version": 1,
+    "format": "arch-m2m-semantic",
+    "conversion": {
+      "manifest_fields_changed": [
+        "format"
+      ],
+      "byte_identical_data_sections": 6,
+      "applications_revalidated": 4
+    },
+    "public_restore": "SEMANTIC_RESTORE_VERIFIED_AND_ACTIVE",
+    "native_proof": "NATIVE_CHECKPOINT_ROUNDTRIP_VERIFIED",
+    "public_capture_format": "arch-m2m-semantic",
+    "recaptured_applications": 4,
+    "recaptured_grid_records_compared": 185,
+    "recaptured_resources": "RESOURCES_VERIFIED",
+    "disposable_service_retired": true,
+    "new_hardware_matrix_repeated": false,
+    "tested_code_sha256": {
+      "semantic/cli.py": "c8ed6f51f60ccbed9255477dcd39f6eb6c17918e2cc39981eca5ad38a0624756",
+      "semantic/archive.py": "9a60ae813128e5e26477e4f2a2a38bedf3abdcbba55f0f55b3995ccd2b323df9",
+      "semantic/backend.py": "4b7257ae2b0589087fd9063ac655fe733fd5a7b0ccf424503beb84a00bddbfe8",
+      "semantic/linux.py": "1029a403a0bb97e21e45b557ad8387f6a22fcb98a59f61bcd8eb74977241d5d8",
+      "semantic/native/factory.py": "3d4264ab685f88fbea9072c19aba8d4d209b8d073d4a767fa6c90621a63bb580",
+      "semantic/native/pid_factory.c": "c61a721247fff0dfaa628248734e2e50b65f8b7208228a3a420a7fc9d7c7d229",
+      "semantic/native/checkpoint.py": "98a9cf955d8a3257304098ed902c5b9cfe1960a4a11d9bfe190cd78165518c5b",
+      "runtime/runtime_file_profile.py": "dcfa48374718647ecc6b4c2b963db95b61327cca8117a23fe68dac449b881718",
+      "launcher/entrypoint.py": "7152ad290f23500696910fed518ddf58c74b56b04d350524005d12e61fee9916"
+    }
+  }
+}

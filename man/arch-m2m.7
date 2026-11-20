@@ -1,0 +1,135 @@
+.\" SPDX-License-Identifier: MIT
+.TH ARCH-M2M 7 "2026-11-20" "arch-m2m 0.3.0" "Miscellaneous Information"
+.SH NAME
+arch-m2m \- managed native tmux checkpoint architecture and limits
+.SH DESCRIPTION
+The original CRIU backend preserves a validated native process tree and its
+supported resources. It requires a verified initial checkpoint.
+The separate native-semantic-v1 backend exports typed application state and
+constructs fresh native target processes. See
+.BR arch-m2m (8).
+Neither backend provides unrestricted adoption of arbitrary tmux PIDs.
+.PP
+The application tree uses the host root filesystem, installed Arch programs
+and host network. Separate PID, mount, proc, devpts, temporary storage and
+saved time resources preserve process and terminal relationships.
+A small set of saved mutable files and editor configuration is projected at
+its original logical paths from private instance storage.
+.PP
+This isolation preserves required identities. It is not a full filesystem
+or network sandbox: unprojected host files and remote services can remain
+shared between instances. Independent restored copies must not be allowed
+to modify the same external resources without coordination.
+.SH CHECKPOINT CONTENTS
+A supported snapshot contains tmux sessions, windows, pane grids and scrollback;
+per-Bash histories, variables, functions and native input state; supported
+nano buffer, cursor and undo state; and kernel process, descriptor and
+terminal state. Selected bounded files and exact generated mapping data are
+included with content and metadata checks.
+.PP
+Native executables and libraries are verified by hash and installed package
+metadata. They are not replaced by old source-system libraries. A checkpoint
+is not a complete root filesystem image.
+.SH SAVE LIFECYCLE
+The controller validates ownership using boot identity, process start times,
+pidfds, namespaces, roots and cgroup membership. It excludes attached clients,
+requires a supported native idle application state, and obtains an exclusive
+operation lock. It freezes only its application group, keeping controllers
+outside that group.
+.PP
+CRIU is invoked with leave-running semantics. Files, resources, mapped code
+and the exact control toolkit are checked around the capture. Thaw is requested
+in cleanup even after a failure. A failed attempt can retain a diagnostic
+directory; directory existence alone is not evidence of a complete checkpoint.
+.SH RESTORE LIFECYCLE
+Restore creates a new instance with independent saved-file projections. A
+pre-resume hook moves only restored applications into their freezer. Early
+validation distinguishes this boundary from an application already waiting
+in its normal input syscall. After a bounded opportunity to resume, strict
+native idle checks are required before activation.
+.PP
+The opt-in CRIU early-ctty patch arranges controlling-terminal inheritance
+before same-session children are forked. The tool first requires source
+manifest evidence that the affected session members had the same controlling
+terminal. The patch is not a generic rule for arbitrary external TTY graphs.
+.PP
+A moved nano backing file has a new inode. The helper updates only the existing
+stat cache after validating bytes, metadata, source cache and editor graph.
+A real changed-file conflict is refused, not hidden.
+.PP
+The restore comparison records raw descriptor flags. Its one PTY-specific
+normalization permits an open-added O_LARGEFILE bit on the identical character
+PTY slave, while other flags, device identity and terminal state remain strict.
+This establishes equivalent PTY I/O behavior, not identical raw F_GETFL values.
+.SH SUPPORTED SAVE PROFILE
+The current profile requires root-owned, single-threaded pinned tmux,
+interactive Bash and supported nano processes. Bash must be at an input
+boundary or a supported simple foreground-child wait. Partial input is
+supported. Application counts and new windows are discovered dynamically.
+Closing nano is supported; a subsequent snapshot can contain no nano process.
+.PP
+The following bounds are enforced:
+.IP \(bu 2
+At most 256 application processes and 2048 descriptors per process.
+.IP \(bu 2
+Working directories are / or under /root and /home.
+.IP \(bu 2
+Saved history/editor files are under /root or /home, with no symlinked path
+components, hard links, ACLs or extended attributes.
+.IP \(bu 2
+At most 16 MiB per saved user file, 64 MiB and 1024 files in aggregate.
+.IP \(bu 2
+Private temporary data is bounded to 64 MiB and 4096 entries; editor
+configuration is bounded to 4096 entries.
+.IP \(bu 2
+Each nano process must have one named buffer with an existing regular backing
+file and a consistent stat cache. Multiple or unnamed buffers are unsupported.
+.IP \(bu 2
+Terminal queues must be empty. Only supported internal PTY relationships and
+complete, empty, close-on-exec internal tmux self-pipes are admitted.
+.PP
+Unsupported applications, active external connections, external pipes,
+writable/deleted regular descriptors, unknown devices, tracing, chroots and
+anonymous executable mappings are refused. External files not included in the
+bounded bundle require a separate consistent backup.
+.SH COMPATIBILITY AND UPGRADES
+The profile pins actual ELF and CRIU bytes. Matching a program name or version
+string is insufficient. A package rebuild can differ even when it has the same
+upstream version. Disabling CPU checks does not translate machine instructions
+or repair saved runtime dispatch pointers.
+.PP
+New snapshots capture the twelve control files used by their toolkit profile.
+Verification checks both the saved copies and initialized runtime copies.
+This preserves the required version; it does not automatically execute or
+install control code from an old snapshot. Retain required capability-parent
+checkpoints and exact runtime/package assets.
+.PP
+Package files live under /usr/lib/arch-m2m. Operational state remains
+under /srv/arch-m2m/native. Installation and package upgrade do not initialize,
+restart or mutate an existing state root. Explicit init is limited to a fresh
+root. A reviewed migration is required to change an existing toolkit/profile.
+.SH CPU PORTABILITY
+The original CRIU profile keeps hardware_independent set to false. Native
+images retain machine state and require checkpoint-specific CPU compatibility.
+.PP
+The implemented semantic backend exports supported application objects and
+reconstructs native target objects without source addresses, machine stacks,
+TLS or CPU dispatch caches. Exact tmux3.8, Bash5.3.20/Readline8.3.6 and nano9.3
+ABI profiles are registered. Unknown builds and unsupported continuations are
+refused before activation.
+.PP
+A real synthetic four-process tmux/Bash/Nano tree passed the public CLI in both
+Intel-to-AMD and AMD-to-Intel directions on x86-64, including complete readback,
+independent native CRIU restore, pending input, Nano save/exit, job control
+and new-window execution. This qualifies the registered builds and supported
+fixture profile, not arbitrary applications or CPU models. Consult packaged
+docs/administrators/PORTABILITY.md and docs/maintainers/TESTING.md for the exact scope.
+After migration, a new native CRIU image belongs to the target CPU/profile;
+it does not automatically become a portable semantic bundle.
+.SH SEE ALSO
+.BR arch-m2m-native (8),
+.BR arch-m2m (8),
+.BR arch-m2m-profile (5),
+.BR criu (8),
+.BR proc (5),
+.BR namespaces (7)

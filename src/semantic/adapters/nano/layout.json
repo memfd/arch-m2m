@@ -1,0 +1,5665 @@
+{
+  "adapter_id": "nano-9.3",
+  "debug_sha256": "99a1e96f79a8dcbcc0c5b1a632b3a43048036eaa70b3df800ea5ecbc86e30841",
+  "debuglink_crc_verified": true,
+  "default_quote_pattern": {
+    "base64": "XihbIAldKihbISMlOjs+fH1dfC97Mn0pKSs=",
+    "bytes": 26,
+    "sha256": "a5624a3fe5a7c3f66586a89ebd217c7ffffa927054d798a87748336759b76350"
+  },
+  "elf_build_id": "25fcc72d9cf7575ccf039e9a765667092f3b760d",
+  "elf_sha256": "6e4c1da52005cc20b4d2514382e7a5d416ec0fe3afc9d8d212de0454b12e6e0c",
+  "fact_provenance": "Public GNU nano9.3 DWARF/ELF ABI facts; no memory/user payload",
+  "functions": {
+    "__do_global_dtors_aux": {
+      "address": 30560,
+      "size": 0
+    },
+    "_fini": {
+      "address": 227896,
+      "size": 0
+    },
+    "_init": {
+      "address": 16384,
+      "size": 0
+    },
+    "_start": {
+      "address": 30400,
+      "size": 38
+    },
+    "actual_last_column": {
+      "address": 225632,
+      "size": 144
+    },
+    "add_to_funcs.constprop.0": {
+      "address": 31184,
+      "size": 142
+    },
+    "add_to_funcs.constprop.1": {
+      "address": 31040,
+      "size": 142
+    },
+    "add_to_sclist": {
+      "address": 68224,
+      "size": 178
+    },
+    "add_toggle": {
+      "address": 68416,
+      "size": 61
+    },
+    "add_undo": {
+      "address": 170000,
+      "size": 952
+    },
+    "adjust_viewport": {
+      "address": 225776,
+      "size": 419
+    },
+    "advance_over": {
+      "address": 34224,
+      "size": 308
+    },
+    "append_it": {
+      "address": 30896,
+      "size": 5
+    },
+    "ask_for_line_and_column": {
+      "address": 154368,
+      "size": 525
+    },
+    "ask_user": {
+      "address": 130384,
+      "size": 1653
+    },
+    "assemble_unicode": {
+      "address": 163344,
+      "size": 440
+    },
+    "back_it_up": {
+      "address": 30928,
+      "size": 5
+    },
+    "backwards_void": {
+      "address": 30752,
+      "size": 5
+    },
+    "begpar.part.0": {
+      "address": 167680,
+      "size": 695
+    },
+    "blank_bottombars": {
+      "address": 204576,
+      "size": 109
+    },
+    "bottombars": {
+      "address": 218688,
+      "size": 432
+    },
+    "break_line": {
+      "address": 164128,
+      "size": 823
+    },
+    "browse_in": {
+      "address": 69024,
+      "size": 4582
+    },
+    "browse_in.cold": {
+      "address": 16416,
+      "size": 10
+    },
+    "browser_refresh": {
+      "address": 34544,
+      "size": 1863
+    },
+    "cancel_the_command": {
+      "address": 32896,
+      "size": 108
+    },
+    "case_sens_void": {
+      "address": 30720,
+      "size": 5
+    },
+    "changes_something": {
+      "address": 112848,
+      "size": 348
+    },
+    "char_length": {
+      "address": 33808,
+      "size": 137
+    },
+    "check_for_nonempty_syntax": {
+      "address": 133536,
+      "size": 106
+    },
+    "check_the_multis": {
+      "address": 40736,
+      "size": 573
+    },
+    "check_writable_directory": {
+      "address": 61872,
+      "size": 92
+    },
+    "chop_next_word": {
+      "address": 49952,
+      "size": 59
+    },
+    "chop_previous_word": {
+      "address": 49872,
+      "size": 79
+    },
+    "chop_word": {
+      "address": 49552,
+      "size": 306
+    },
+    "close_and_go": {
+      "address": 104016,
+      "size": 1717
+    },
+    "close_buffer": {
+      "address": 52128,
+      "size": 308
+    },
+    "color_to_short": {
+      "address": 133648,
+      "size": 630
+    },
+    "comment_line": {
+      "address": 117648,
+      "size": 584
+    },
+    "compensate_leftward": {
+      "address": 117424,
+      "size": 109
+    },
+    "compile.constprop.0": {
+      "address": 133296,
+      "size": 233
+    },
+    "complete_a_word": {
+      "address": 182704,
+      "size": 1269
+    },
+    "concat_paragraph": {
+      "address": 166304,
+      "size": 524
+    },
+    "concatenate": {
+      "address": 168384,
+      "size": 172
+    },
+    "confirm_margin": {
+      "address": 108144,
+      "size": 268
+    },
+    "construct_argument_list": {
+      "address": 172512,
+      "size": 235
+    },
+    "continue_nano": {
+      "address": 97760,
+      "size": 80
+    },
+    "control_mbrep": {
+      "address": 33424,
+      "size": 134
+    },
+    "copy_buffer": {
+      "address": 103616,
+      "size": 388
+    },
+    "copy_file": {
+      "address": 33008,
+      "size": 285
+    },
+    "copy_from_buffer": {
+      "address": 44464,
+      "size": 109
+    },
+    "copy_marked_region": {
+      "address": 31648,
+      "size": 289
+    },
+    "copy_of": {
+      "address": 169888,
+      "size": 112
+    },
+    "copy_text": {
+      "address": 31952,
+      "size": 937
+    },
+    "count_lines_words_and_characters": {
+      "address": 190624,
+      "size": 793
+    },
+    "crop_to_fit": {
+      "address": 36416,
+      "size": 458
+    },
+    "current_is_above_screen": {
+      "address": 203456,
+      "size": 96
+    },
+    "current_is_below_screen": {
+      "address": 225008,
+      "size": 431
+    },
+    "cut_marked_region": {
+      "address": 44576,
+      "size": 112
+    },
+    "cut_text": {
+      "address": 50016,
+      "size": 138
+    },
+    "cut_till_eof": {
+      "address": 50160,
+      "size": 146
+    },
+    "delete_lockfile": {
+      "address": 45120,
+      "size": 122
+    },
+    "delete_node": {
+      "address": 99376,
+      "size": 96
+    },
+    "deregister_tm_clones": {
+      "address": 30448,
+      "size": 0
+    },
+    "die": {
+      "address": 99664,
+      "size": 709
+    },
+    "diralphasort": {
+      "address": 38464,
+      "size": 360
+    },
+    "discard_buffer": {
+      "address": 31008,
+      "size": 5
+    },
+    "discard_until": {
+      "address": 163792,
+      "size": 331
+    },
+    "display_rcfile_errors": {
+      "address": 132048,
+      "size": 78
+    },
+    "display_string": {
+      "address": 205952,
+      "size": 1987
+    },
+    "do_backspace": {
+      "address": 50688,
+      "size": 130
+    },
+    "do_cancel": {
+      "address": 31024,
+      "size": 5
+    },
+    "do_center": {
+      "address": 94624,
+      "size": 34
+    },
+    "do_comment": {
+      "address": 118240,
+      "size": 600
+    },
+    "do_cycle": {
+      "address": 94480,
+      "size": 137
+    },
+    "do_delete": {
+      "address": 50496,
+      "size": 179
+    },
+    "do_down": {
+      "address": 93024,
+      "size": 278
+    },
+    "do_end": {
+      "address": 96352,
+      "size": 551
+    },
+    "do_enter": {
+      "address": 175392,
+      "size": 891
+    },
+    "do_execute": {
+      "address": 75312,
+      "size": 78
+    },
+    "do_exit": {
+      "address": 105744,
+      "size": 210
+    },
+    "do_find_bracket": {
+      "address": 116032,
+      "size": 1079
+    },
+    "do_findnext": {
+      "address": 151056,
+      "size": 19
+    },
+    "do_findprevious": {
+      "address": 151024,
+      "size": 19
+    },
+    "do_formatter": {
+      "address": 174176,
+      "size": 433
+    },
+    "do_full_justify": {
+      "address": 187280,
+      "size": 34
+    },
+    "do_gotolinecolumn": {
+      "address": 154896,
+      "size": 16
+    },
+    "do_help": {
+      "address": 112832,
+      "size": 9
+    },
+    "do_home": {
+      "address": 95728,
+      "size": 622
+    },
+    "do_indent": {
+      "address": 119120,
+      "size": 509
+    },
+    "do_insertfile": {
+      "address": 75232,
+      "size": 70
+    },
+    "do_justify": {
+      "address": 187264,
+      "size": 11
+    },
+    "do_left": {
+      "address": 95408,
+      "size": 307
+    },
+    "do_linter": {
+      "address": 197280,
+      "size": 4006
+    },
+    "do_lockfile": {
+      "address": 46144,
+      "size": 1560
+    },
+    "do_mark": {
+      "address": 115520,
+      "size": 136
+    },
+    "do_next_word": {
+      "address": 98816,
+      "size": 489
+    },
+    "do_nothing": {
+      "address": 30864,
+      "size": 5
+    },
+    "do_page_down": {
+      "address": 93968,
+      "size": 229
+    },
+    "do_page_up": {
+      "address": 93712,
+      "size": 248
+    },
+    "do_para_end": {
+      "address": 97920,
+      "size": 343
+    },
+    "do_prev_word": {
+      "address": 98400,
+      "size": 364
+    },
+    "do_prompt": {
+      "address": 120320,
+      "size": 10059
+    },
+    "do_prompt.cold": {
+      "address": 16445,
+      "size": 10
+    },
+    "do_rcfiles": {
+      "address": 147264,
+      "size": 838
+    },
+    "do_redo": {
+      "address": 178080,
+      "size": 2125
+    },
+    "do_replace": {
+      "address": 156624,
+      "size": 87
+    },
+    "do_replace_loop": {
+      "address": 151088,
+      "size": 1824
+    },
+    "do_research": {
+      "address": 150752,
+      "size": 265
+    },
+    "do_right": {
+      "address": 95152,
+      "size": 246
+    },
+    "do_savefile": {
+      "address": 78896,
+      "size": 38
+    },
+    "do_scroll_down": {
+      "address": 93312,
+      "size": 397
+    },
+    "do_scroll_left": {
+      "address": 91296,
+      "size": 373
+    },
+    "do_scroll_right": {
+      "address": 91680,
+      "size": 732
+    },
+    "do_scroll_up": {
+      "address": 92896,
+      "size": 120
+    },
+    "do_search_backward": {
+      "address": 156592,
+      "size": 23
+    },
+    "do_search_forward": {
+      "address": 156560,
+      "size": 23
+    },
+    "do_snip": {
+      "address": 48928,
+      "size": 622
+    },
+    "do_spell": {
+      "address": 188224,
+      "size": 2391
+    },
+    "do_suspend": {
+      "address": 97664,
+      "size": 82
+    },
+    "do_tab": {
+      "address": 119632,
+      "size": 288
+    },
+    "do_toggle": {
+      "address": 30704,
+      "size": 5
+    },
+    "do_undo": {
+      "address": 180320,
+      "size": 2378
+    },
+    "do_unindent": {
+      "address": 119920,
+      "size": 386
+    },
+    "do_up": {
+      "address": 92624,
+      "size": 259
+    },
+    "do_verbatim_input": {
+      "address": 202816,
+      "size": 398
+    },
+    "do_wrap": {
+      "address": 176288,
+      "size": 1612
+    },
+    "do_writeout": {
+      "address": 78848,
+      "size": 38
+    },
+    "dos_format": {
+      "address": 30880,
+      "size": 5
+    },
+    "draw_all_subwindows": {
+      "address": 227552,
+      "size": 126
+    },
+    "draw_row": {
+      "address": 213040,
+      "size": 4207
+    },
+    "draw_scrollbar": {
+      "address": 223408,
+      "size": 635
+    },
+    "edit_redraw": {
+      "address": 226208,
+      "size": 609
+    },
+    "edit_refresh": {
+      "address": 226832,
+      "size": 709
+    },
+    "edit_scroll": {
+      "address": 224048,
+      "size": 956
+    },
+    "ensure_firstcolumn_is_aligned": {
+      "address": 225440,
+      "size": 190
+    },
+    "epithet_of_flag": {
+      "address": 89280,
+      "size": 240
+    },
+    "execute_command": {
+      "address": 54288,
+      "size": 2227
+    },
+    "expand_leading_tilde": {
+      "address": 56832,
+      "size": 361
+    },
+    "expunge": {
+      "address": 47808,
+      "size": 1109
+    },
+    "extract_segment": {
+      "address": 42080,
+      "size": 1482
+    },
+    "find_and_prime_applicable_syntax": {
+      "address": 57936,
+      "size": 1365
+    },
+    "find_paragraph": {
+      "address": 166000,
+      "size": 299
+    },
+    "findfile": {
+      "address": 38832,
+      "size": 457
+    },
+    "findnextstr": {
+      "address": 148368,
+      "size": 1823
+    },
+    "finish": {
+      "address": 99472,
+      "size": 188
+    },
+    "first_sc_for": {
+      "address": 33296,
+      "size": 61
+    },
+    "fix_spello": {
+      "address": 187328,
+      "size": 892
+    },
+    "flip_convert": {
+      "address": 30976,
+      "size": 5
+    },
+    "flip_execute": {
+      "address": 30944,
+      "size": 5
+    },
+    "flip_goto": {
+      "address": 30816,
+      "size": 5
+    },
+    "flip_newbuffer": {
+      "address": 30992,
+      "size": 5
+    },
+    "flip_pipe": {
+      "address": 30960,
+      "size": 5
+    },
+    "flip_replace": {
+      "address": 30800,
+      "size": 5
+    },
+    "frame_dummy": {
+      "address": 30640,
+      "size": 0
+    },
+    "full_refresh": {
+      "address": 203424,
+      "size": 17
+    },
+    "get_edge_and_target": {
+      "address": 90224,
+      "size": 280
+    },
+    "get_full_path": {
+      "address": 57200,
+      "size": 573
+    },
+    "get_homedir.part.0": {
+      "address": 191584,
+      "size": 133
+    },
+    "get_input": {
+      "address": 192080,
+      "size": 2116
+    },
+    "get_kbinput": {
+      "address": 194208,
+      "size": 3067
+    },
+    "get_keycode": {
+      "address": 97840,
+      "size": 69
+    },
+    "get_mouseinput": {
+      "address": 203552,
+      "size": 889
+    },
+    "get_mouseinput.cold": {
+      "address": 16455,
+      "size": 9
+    },
+    "get_newer_item": {
+      "address": 30784,
+      "size": 5
+    },
+    "get_next_filename": {
+      "address": 56528,
+      "size": 299
+    },
+    "get_older_item": {
+      "address": 30768,
+      "size": 5
+    },
+    "get_page_start": {
+      "address": 175008,
+      "size": 235
+    },
+    "get_range": {
+      "address": 191424,
+      "size": 156
+    },
+    "get_region": {
+      "address": 183984,
+      "size": 107
+    },
+    "get_shortcut": {
+      "address": 68672,
+      "size": 104
+    },
+    "get_softwrap_breakpoint": {
+      "address": 219120,
+      "size": 685
+    },
+    "get_verbatim_kbinput": {
+      "address": 201296,
+      "size": 1514
+    },
+    "go_back_chunks": {
+      "address": 222496,
+      "size": 574
+    },
+    "go_forward_chunks": {
+      "address": 222224,
+      "size": 265
+    },
+    "go_looking": {
+      "address": 150560,
+      "size": 184
+    },
+    "go_to_and_confirm": {
+      "address": 115664,
+      "size": 239
+    },
+    "goto_dir": {
+      "address": 30848,
+      "size": 5
+    },
+    "goto_line_and_column": {
+      "address": 153120,
+      "size": 1234
+    },
+    "goto_line_posx": {
+      "address": 152912,
+      "size": 201
+    },
+    "grab_and_store": {
+      "address": 135664,
+      "size": 510
+    },
+    "handle_comment_action": {
+      "address": 157008,
+      "size": 345
+    },
+    "handle_crash": {
+      "address": 106016,
+      "size": 47
+    },
+    "handle_hupterm": {
+      "address": 105968,
+      "size": 38
+    },
+    "handle_indent_action": {
+      "address": 156720,
+      "size": 279
+    },
+    "handle_sigwinch": {
+      "address": 89584,
+      "size": 25
+    },
+    "has_blank_char": {
+      "address": 37312,
+      "size": 169
+    },
+    "have_nanorc.part.0": {
+      "address": 136864,
+      "size": 92
+    },
+    "implant": {
+      "address": 167408,
+      "size": 160
+    },
+    "indent_a_line": {
+      "address": 118848,
+      "size": 264
+    },
+    "indent_length": {
+      "address": 165664,
+      "size": 177
+    },
+    "ingraft_buffer": {
+      "address": 43568,
+      "size": 882
+    },
+    "inject": {
+      "address": 113200,
+      "size": 1380
+    },
+    "inject_into_answer": {
+      "address": 114592,
+      "size": 243
+    },
+    "inpar": {
+      "address": 165856,
+      "size": 131
+    },
+    "insert_a_file_or": {
+      "address": 73616,
+      "size": 1604
+    },
+    "install_handler_for_Ctrl_C": {
+      "address": 107376,
+      "size": 148
+    },
+    "interpret": {
+      "address": 68784,
+      "size": 233
+    },
+    "is_cntrl_char": {
+      "address": 33360,
+      "size": 55
+    },
+    "is_cuttable": {
+      "address": 31328,
+      "size": 268
+    },
+    "is_good_file.part.0": {
+      "address": 136688,
+      "size": 167
+    },
+    "is_word_char": {
+      "address": 33952,
+      "size": 267
+    },
+    "jot_error": {
+      "address": 132128,
+      "size": 761
+    },
+    "justify_paragraph": {
+      "address": 166832,
+      "size": 331
+    },
+    "justify_text": {
+      "address": 184096,
+      "size": 3155
+    },
+    "keycode_from_string": {
+      "address": 67648,
+      "size": 561
+    },
+    "length_of_white": {
+      "address": 114848,
+      "size": 278
+    },
+    "less_than_a_screenful": {
+      "address": 223072,
+      "size": 332
+    },
+    "load_positions_register": {
+      "address": 101088,
+      "size": 879
+    },
+    "main": {
+      "address": 16464,
+      "size": 13925
+    },
+    "make_a_note": {
+      "address": 89568,
+      "size": 12
+    },
+    "make_new_buffer": {
+      "address": 44688,
+      "size": 424
+    },
+    "make_new_node": {
+      "address": 102560,
+      "size": 121
+    },
+    "make_new_node.constprop.0": {
+      "address": 102464,
+      "size": 91
+    },
+    "mallocstrcpy": {
+      "address": 169792,
+      "size": 86
+    },
+    "mbstrchr": {
+      "address": 37040,
+      "size": 259
+    },
+    "mbstrncasecmp.part.0": {
+      "address": 37904,
+      "size": 549
+    },
+    "mbtowide": {
+      "address": 33568,
+      "size": 237
+    },
+    "measured_copy": {
+      "address": 167568,
+      "size": 106
+    },
+    "mention_name_and_linecount": {
+      "address": 51344,
+      "size": 419
+    },
+    "minibar": {
+      "address": 210416,
+      "size": 2623
+    },
+    "mouse_init": {
+      "address": 97392,
+      "size": 69
+    },
+    "new_magicline": {
+      "address": 177904,
+      "size": 174
+    },
+    "not_found_msg": {
+      "address": 150192,
+      "size": 357
+    },
+    "nrealloc": {
+      "address": 167216,
+      "size": 38
+    },
+    "nrealloc.part.0": {
+      "address": 167168,
+      "size": 38
+    },
+    "open_buffer": {
+      "address": 60208,
+      "size": 1660
+    },
+    "open_file": {
+      "address": 59312,
+      "size": 888
+    },
+    "outside_of_confinement": {
+      "address": 57776,
+      "size": 160
+    },
+    "parse_argument": {
+      "address": 132896,
+      "size": 167
+    },
+    "parse_binding.part.0": {
+      "address": 140992,
+      "size": 1311
+    },
+    "parse_combination": {
+      "address": 134288,
+      "size": 440
+    },
+    "parse_escape_sequence": {
+      "address": 157792,
+      "size": 4235
+    },
+    "parse_line_column": {
+      "address": 174624,
+      "size": 374
+    },
+    "parse_next_regex": {
+      "address": 133072,
+      "size": 219
+    },
+    "parse_next_word": {
+      "address": 117296,
+      "size": 128
+    },
+    "parse_num": {
+      "address": 168560,
+      "size": 138
+    },
+    "parse_one_include": {
+      "address": 142304,
+      "size": 437
+    },
+    "parse_one_nanorc": {
+      "address": 147168,
+      "size": 91
+    },
+    "parse_rcfile": {
+      "address": 142752,
+      "size": 4416
+    },
+    "parse_rule": {
+      "address": 134912,
+      "size": 742
+    },
+    "parse_syntax_commands": {
+      "address": 136336,
+      "size": 351
+    },
+    "paste_text": {
+      "address": 50832,
+      "size": 507
+    },
+    "pick_up_name": {
+      "address": 136176,
+      "size": 150
+    },
+    "place_the_cursor": {
+      "address": 219808,
+      "size": 483
+    },
+    "post_one_key": {
+      "address": 218192,
+      "size": 488
+    },
+    "precalc_multicolorinfo": {
+      "address": 41312,
+      "size": 764
+    },
+    "prepend_it": {
+      "address": 30912,
+      "size": 5
+    },
+    "print_opt": {
+      "address": 96912,
+      "size": 480
+    },
+    "proper_x": {
+      "address": 90512,
+      "size": 775
+    },
+    "put_back": {
+      "address": 191728,
+      "size": 159
+    },
+    "put_or_lift_anchor": {
+      "address": 117120,
+      "size": 175
+    },
+    "read_file": {
+      "address": 52448,
+      "size": 1825
+    },
+    "record_macro": {
+      "address": 162032,
+      "size": 272
+    },
+    "redecorate_after_switch": {
+      "address": 51776,
+      "size": 280
+    },
+    "redo_cut": {
+      "address": 157536,
+      "size": 253
+    },
+    "regenerate_screen": {
+      "address": 107936,
+      "size": 202
+    },
+    "regexp_init": {
+      "address": 148112,
+      "size": 242
+    },
+    "regexp_void": {
+      "address": 30736,
+      "size": 5
+    },
+    "register_tm_clones": {
+      "address": 30496,
+      "size": 0
+    },
+    "reload_positions_if_needed": {
+      "address": 101968,
+      "size": 193
+    },
+    "remove_magicline": {
+      "address": 180208,
+      "size": 106
+    },
+    "replace_buffer": {
+      "address": 172192,
+      "size": 314
+    },
+    "replace_regexp": {
+      "address": 115136,
+      "size": 369
+    },
+    "report_cursor_position": {
+      "address": 217248,
+      "size": 772
+    },
+    "research_filename": {
+      "address": 40112,
+      "size": 129
+    },
+    "reserve_space_for": {
+      "address": 167264,
+      "size": 131
+    },
+    "restore_cursor_position_if_any": {
+      "address": 102176,
+      "size": 282
+    },
+    "restore_handler_for_Ctrl_C": {
+      "address": 107536,
+      "size": 118
+    },
+    "revstrstr": {
+      "address": 36880,
+      "size": 145
+    },
+    "rewrap_paragraph": {
+      "address": 164960,
+      "size": 689
+    },
+    "rpl_fcntl.constprop.0": {
+      "address": 227680,
+      "size": 215
+    },
+    "run_macro": {
+      "address": 191888,
+      "size": 184
+    },
+    "safe_tempfile": {
+      "address": 61968,
+      "size": 379
+    },
+    "search_filename": {
+      "address": 39296,
+      "size": 810
+    },
+    "search_init": {
+      "address": 154912,
+      "size": 1643
+    },
+    "set_interface_color": {
+      "address": 134736,
+      "size": 161
+    },
+    "set_interface_colorpairs": {
+      "address": 40256,
+      "size": 465
+    },
+    "set_modified": {
+      "address": 47712,
+      "size": 82
+    },
+    "set_proper_index_and_pww": {
+      "address": 92416,
+      "size": 205
+    },
+    "shortcut_init": {
+      "address": 78944,
+      "size": 10314
+    },
+    "show_curses_version": {
+      "address": 31600,
+      "size": 39
+    },
+    "show_help": {
+      "address": 109056,
+      "size": 3774
+    },
+    "show_help.cold": {
+      "address": 16435,
+      "size": 10
+    },
+    "show_states_at": {
+      "address": 203232,
+      "size": 186
+    },
+    "shown_entries_for": {
+      "address": 68480,
+      "size": 190
+    },
+    "squeeze.isra.0": {
+      "address": 162304,
+      "size": 1039
+    },
+    "statusline": {
+      "address": 204688,
+      "size": 1264
+    },
+    "step_left.part.0": {
+      "address": 37776,
+      "size": 123
+    },
+    "strip_leading_blanks_from": {
+      "address": 37680,
+      "size": 90
+    },
+    "strstrwrapper": {
+      "address": 168704,
+      "size": 1084
+    },
+    "strtosc": {
+      "address": 136960,
+      "size": 4017
+    },
+    "suck_up_input_and_paste_it": {
+      "address": 106064,
+      "size": 517
+    },
+    "suggest_ctrlT_ctrlZ": {
+      "address": 89616,
+      "size": 262
+    },
+    "suggest_ctrlT_ctrlZ.cold": {
+      "address": 16426,
+      "size": 9
+    },
+    "suspend_nano": {
+      "address": 97472,
+      "size": 183
+    },
+    "switch_to_next_buffer": {
+      "address": 52096,
+      "size": 30
+    },
+    "switch_to_prev_buffer": {
+      "address": 52064,
+      "size": 30
+    },
+    "terminal_init": {
+      "address": 107664,
+      "size": 260
+    },
+    "titlebar": {
+      "address": 207952,
+      "size": 2452
+    },
+    "to_bottom_row": {
+      "address": 94336,
+      "size": 142
+    },
+    "to_files": {
+      "address": 30832,
+      "size": 5
+    },
+    "to_first_file": {
+      "address": 30656,
+      "size": 16
+    },
+    "to_first_line": {
+      "address": 89520,
+      "size": 35
+    },
+    "to_last_file": {
+      "address": 30672,
+      "size": 23
+    },
+    "to_last_line": {
+      "address": 89888,
+      "size": 116
+    },
+    "to_next_anchor": {
+      "address": 115968,
+      "size": 59
+    },
+    "to_next_block": {
+      "address": 94992,
+      "size": 149
+    },
+    "to_next_word": {
+      "address": 99312,
+      "size": 61
+    },
+    "to_para_begin": {
+      "address": 94672,
+      "size": 107
+    },
+    "to_para_end": {
+      "address": 98272,
+      "size": 115
+    },
+    "to_prev_anchor": {
+      "address": 115904,
+      "size": 59
+    },
+    "to_prev_block": {
+      "address": 94784,
+      "size": 194
+    },
+    "to_prev_word": {
+      "address": 98768,
+      "size": 47
+    },
+    "to_top_row": {
+      "address": 94208,
+      "size": 118
+    },
+    "treat": {
+      "address": 172752,
+      "size": 1417
+    },
+    "unbound_key": {
+      "address": 108416,
+      "size": 625
+    },
+    "undo_cut": {
+      "address": 157360,
+      "size": 162
+    },
+    "unindent_a_line": {
+      "address": 117536,
+      "size": 97
+    },
+    "update_history": {
+      "address": 100384,
+      "size": 694
+    },
+    "update_line": {
+      "address": 220304,
+      "size": 1912
+    },
+    "update_multiline_undo": {
+      "address": 170960,
+      "size": 278
+    },
+    "update_undo.isra.0": {
+      "address": 171248,
+      "size": 932
+    },
+    "warn_and_briefly_pause": {
+      "address": 218032,
+      "size": 158
+    },
+    "white_string": {
+      "address": 37488,
+      "size": 181
+    },
+    "window_init": {
+      "address": 106592,
+      "size": 770
+    },
+    "wipe_statusbar": {
+      "address": 204448,
+      "size": 122
+    },
+    "wrap_help_text_into_buffer": {
+      "address": 102688,
+      "size": 914
+    },
+    "write_file": {
+      "address": 62352,
+      "size": 4969
+    },
+    "write_it_out": {
+      "address": 75392,
+      "size": 3449
+    },
+    "write_list": {
+      "address": 90016,
+      "size": 205
+    },
+    "write_lockfile": {
+      "address": 45248,
+      "size": 896
+    },
+    "write_region_to_file": {
+      "address": 67328,
+      "size": 311
+    },
+    "xplustabs": {
+      "address": 175248,
+      "size": 144
+    },
+    "zap_text": {
+      "address": 50320,
+      "size": 168
+    }
+  },
+  "objects": {
+    "COLORS@NCURSESW6_5.1.20000708": {
+      "address": 285256,
+      "size": 4
+    },
+    "COLS@NCURSES6_TINFO_5.0.19991023": {
+      "address": 285236,
+      "size": 4
+    },
+    "CSWTCH.907": {
+      "address": 259072,
+      "size": 16
+    },
+    "LINES@NCURSES6_TINFO_5.0.19991023": {
+      "address": 285224,
+      "size": 4
+    },
+    "_DYNAMIC": {
+      "address": 280560,
+      "size": 0
+    },
+    "_GLOBAL_OFFSET_TABLE_": {
+      "address": 281072,
+      "size": 0
+    },
+    "_IO_stdin_used": {
+      "address": 229376,
+      "size": 4
+    },
+    "__FRAME_END__": {
+      "address": 278212,
+      "size": 0
+    },
+    "__TMC_END__": {
+      "address": 285192,
+      "size": 0
+    },
+    "__abi_tag": {
+      "address": 278352,
+      "size": 32
+    },
+    "__do_global_dtors_aux_fini_array_entry": {
+      "address": 279256,
+      "size": 0
+    },
+    "__dso_handle": {
+      "address": 282632,
+      "size": 0
+    },
+    "__frame_dummy_init_array_entry": {
+      "address": 279248,
+      "size": 0
+    },
+    "allfuncs": {
+      "address": 285336,
+      "size": 8
+    },
+    "also_the_last": {
+      "address": 286256,
+      "size": 1
+    },
+    "alt_speller": {
+      "address": 286456,
+      "size": 8
+    },
+    "altdelete": {
+      "address": 286312,
+      "size": 4
+    },
+    "altdown": {
+      "address": 286336,
+      "size": 4
+    },
+    "altend": {
+      "address": 286328,
+      "size": 4
+    },
+    "althome": {
+      "address": 286332,
+      "size": 4
+    },
+    "altinsert": {
+      "address": 286316,
+      "size": 4
+    },
+    "altleft": {
+      "address": 286348,
+      "size": 4
+    },
+    "altpagedown": {
+      "address": 286320,
+      "size": 4
+    },
+    "altpageup": {
+      "address": 286324,
+      "size": 4
+    },
+    "altright": {
+      "address": 286344,
+      "size": 4
+    },
+    "altup": {
+      "address": 286340,
+      "size": 4
+    },
+    "answer": {
+      "address": 285880,
+      "size": 8
+    },
+    "arguments.3": {
+      "address": 287288,
+      "size": 8
+    },
+    "as_an_at": {
+      "address": 283112,
+      "size": 1
+    },
+    "backup_dir": {
+      "address": 285360,
+      "size": 8
+    },
+    "bardata": {
+      "address": 286504,
+      "size": 8
+    },
+    "brackets": {
+      "address": 286440,
+      "size": 8
+    },
+    "byte.8": {
+      "address": 287192,
+      "size": 4
+    },
+    "came_full_circle": {
+      "address": 287088,
+      "size": 1
+    },
+    "capacity": {
+      "address": 285176,
+      "size": 8
+    },
+    "capacity.1": {
+      "address": 285168,
+      "size": 8
+    },
+    "capacity.2": {
+      "address": 285128,
+      "size": 8
+    },
+    "color_combo": {
+      "address": 285728,
+      "size": 96
+    },
+    "column.0": {
+      "address": 287296,
+      "size": 8
+    },
+    "commandname": {
+      "address": 286496,
+      "size": 8
+    },
+    "completed.0": {
+      "address": 285296,
+      "size": 1
+    },
+    "control_C_was_pressed": {
+      "address": 285628,
+      "size": 1
+    },
+    "controldelete": {
+      "address": 286388,
+      "size": 4
+    },
+    "controldown": {
+      "address": 286400,
+      "size": 4
+    },
+    "controlend": {
+      "address": 286392,
+      "size": 4
+    },
+    "controlhome": {
+      "address": 286396,
+      "size": 4
+    },
+    "controlleft": {
+      "address": 286412,
+      "size": 4
+    },
+    "controlright": {
+      "address": 286408,
+      "size": 4
+    },
+    "controlshiftdelete": {
+      "address": 286384,
+      "size": 4
+    },
+    "controlup": {
+      "address": 286404,
+      "size": 4
+    },
+    "countdown.lto_priv.0": {
+      "address": 286488,
+      "size": 4
+    },
+    "currmenu": {
+      "address": 283088,
+      "size": 4
+    },
+    "curscr@NCURSES6_TINFO_5.0.19991023": {
+      "address": 285216,
+      "size": 8
+    },
+    "custom_nanorc": {
+      "address": 286464,
+      "size": 8
+    },
+    "cutbottom": {
+      "address": 286088,
+      "size": 8
+    },
+    "cutbuffer": {
+      "address": 285656,
+      "size": 8
+    },
+    "cycling_aim": {
+      "address": 286888,
+      "size": 4
+    },
+    "defaults_allowed": {
+      "address": 286096,
+      "size": 1
+    },
+    "depth.2": {
+      "address": 287160,
+      "size": 8
+    },
+    "depth.3": {
+      "address": 286712,
+      "size": 8
+    },
+    "did_credits.0": {
+      "address": 286024,
+      "size": 1
+    },
+    "didfind": {
+      "address": 286688,
+      "size": 4
+    },
+    "digit_count": {
+      "address": 287200,
+      "size": 4
+    },
+    "digits.3": {
+      "address": 287180,
+      "size": 4
+    },
+    "editwincols": {
+      "address": 285160,
+      "size": 4
+    },
+    "editwinrows": {
+      "address": 285908,
+      "size": 4
+    },
+    "end_of_intro": {
+      "address": 286936,
+      "size": 8
+    },
+    "errors_head": {
+      "address": 287144,
+      "size": 8
+    },
+    "errors_tail": {
+      "address": 287136,
+      "size": 8
+    },
+    "escapes.5": {
+      "address": 287196,
+      "size": 4
+    },
+    "execute_history": {
+      "address": 285368,
+      "size": 8
+    },
+    "executebot": {
+      "address": 286624,
+      "size": 8
+    },
+    "executetop": {
+      "address": 286640,
+      "size": 8
+    },
+    "exitfunc": {
+      "address": 286072,
+      "size": 8
+    },
+    "filelist": {
+      "address": 286120,
+      "size": 8
+    },
+    "fill": {
+      "address": 285144,
+      "size": 8
+    },
+    "final_status": {
+      "address": 285344,
+      "size": 4
+    },
+    "first_escape_was_alone.6": {
+      "address": 287204,
+      "size": 1
+    },
+    "flags": {
+      "address": 285920,
+      "size": 16
+    },
+    "focusing": {
+      "address": 283093,
+      "size": 1
+    },
+    "footwin": {
+      "address": 286672,
+      "size": 8
+    },
+    "foretext": {
+      "address": 285376,
+      "size": 8
+    },
+    "from_x": {
+      "address": 287336,
+      "size": 8
+    },
+    "gauge": {
+      "address": 286112,
+      "size": 4
+    },
+    "give_a_hint.0": {
+      "address": 285120,
+      "size": 1
+    },
+    "gray.1": {
+      "address": 255936,
+      "size": 28
+    },
+    "has_more": {
+      "address": 287344,
+      "size": 1
+    },
+    "have_compiled_regexp.lto_priv.0": {
+      "address": 286240,
+      "size": 1
+    },
+    "have_palette": {
+      "address": 285629,
+      "size": 1
+    },
+    "help_text": {
+      "address": 286920,
+      "size": 8
+    },
+    "hilite_attribute": {
+      "address": 283096,
+      "size": 4
+    },
+    "history_changed": {
+      "address": 286912,
+      "size": 1
+    },
+    "homedir": {
+      "address": 285352,
+      "size": 8
+    },
+    "hues": {
+      "address": 256064,
+      "size": 272
+    },
+    "indices": {
+      "address": 255968,
+      "size": 68
+    },
+    "inhelp": {
+      "address": 285680,
+      "size": 1
+    },
+    "inherited_anchor.0": {
+      "address": 286080,
+      "size": 1
+    },
+    "interface_color_pair": {
+      "address": 285952,
+      "size": 48
+    },
+    "is_shorter": {
+      "address": 285184,
+      "size": 1
+    },
+    "keep_cutbuffer": {
+      "address": 285649,
+      "size": 1
+    },
+    "key_buffer": {
+      "address": 287216,
+      "size": 8
+    },
+    "last_escape_was_alone.7": {
+      "address": 287205,
+      "size": 1
+    },
+    "last_search": {
+      "address": 285896,
+      "size": 8
+    },
+    "lastcolor": {
+      "address": 287096,
+      "size": 8
+    },
+    "lastmessage": {
+      "address": 285860,
+      "size": 4
+    },
+    "latest_timestamp": {
+      "address": 285152,
+      "size": 8
+    },
+    "level.0": {
+      "address": 255904,
+      "size": 32
+    },
+    "light_from_col": {
+      "address": 286984,
+      "size": 8
+    },
+    "light_to_col": {
+      "address": 286976,
+      "size": 8
+    },
+    "lineno": {
+      "address": 287120,
+      "size": 8
+    },
+    "linger_after_escape": {
+      "address": 287206,
+      "size": 1
+    },
+    "list_length": {
+      "address": 286104,
+      "size": 8
+    },
+    "list_of_completions.2": {
+      "address": 287280,
+      "size": 8
+    },
+    "live_syntax": {
+      "address": 287104,
+      "size": 8
+    },
+    "location": {
+      "address": 286928,
+      "size": 8
+    },
+    "lockprog.2": {
+      "address": 286056,
+      "size": 11
+    },
+    "lockuser.1": {
+      "address": 286032,
+      "size": 17
+    },
+    "macro_buffer": {
+      "address": 287256,
+      "size": 8
+    },
+    "macro_length": {
+      "address": 287240,
+      "size": 8
+    },
+    "margin": {
+      "address": 286696,
+      "size": 4
+    },
+    "matchbrackets": {
+      "address": 286432,
+      "size": 8
+    },
+    "menunames": {
+      "address": 279296,
+      "size": 128
+    },
+    "menusymbols": {
+      "address": 255840,
+      "size": 64
+    },
+    "meta_key": {
+      "address": 285328,
+      "size": 1
+    },
+    "midwin": {
+      "address": 285936,
+      "size": 8
+    },
+    "milestone": {
+      "address": 287224,
+      "size": 8
+    },
+    "more_than_one": {
+      "address": 285632,
+      "size": 1
+    },
+    "mute_modifiers": {
+      "address": 285840,
+      "size": 1
+    },
+    "nanorc": {
+      "address": 287128,
+      "size": 8
+    },
+    "newaction": {
+      "address": 286720,
+      "size": 152
+    },
+    "nextcodes": {
+      "address": 287208,
+      "size": 8
+    },
+    "oldaction.lto_priv.0": {
+      "address": 285408,
+      "size": 152
+    },
+    "oldinterval": {
+      "address": 285136,
+      "size": 4
+    },
+    "on_a_vt": {
+      "address": 285312,
+      "size": 1
+    },
+    "openfile": {
+      "address": 285672,
+      "size": 8
+    },
+    "opensyntax": {
+      "address": 287113,
+      "size": 1
+    },
+    "operating_dir": {
+      "address": 285864,
+      "size": 8
+    },
+    "operatorminus": {
+      "address": 286284,
+      "size": 4
+    },
+    "operatorplus": {
+      "address": 286280,
+      "size": 4
+    },
+    "operatorslash": {
+      "address": 286292,
+      "size": 4
+    },
+    "operatorstar": {
+      "address": 286288,
+      "size": 4
+    },
+    "optarg@GLIBC_2.2.5": {
+      "address": 285248,
+      "size": 8
+    },
+    "optind@GLIBC_2.2.5": {
+      "address": 285232,
+      "size": 4
+    },
+    "original_state.lto_priv.0": {
+      "address": 285568,
+      "size": 60
+    },
+    "perturbed": {
+      "address": 285664,
+      "size": 1
+    },
+    "pid_of_command": {
+      "address": 283084,
+      "size": 4
+    },
+    "pid_of_sender": {
+      "address": 283080,
+      "size": 4
+    },
+    "piles": {
+      "address": 286136,
+      "size": 4
+    },
+    "planted_shortcut": {
+      "address": 285320,
+      "size": 8
+    },
+    "plants_pointer.lto_priv.0": {
+      "address": 285848,
+      "size": 8
+    },
+    "pletion_line": {
+      "address": 286264,
+      "size": 8
+    },
+    "pletion_x.0": {
+      "address": 287264,
+      "size": 4
+    },
+    "positions_register": {
+      "address": 286896,
+      "size": 8
+    },
+    "present_path": {
+      "address": 286000,
+      "size": 8
+    },
+    "previous_length.9": {
+      "address": 287232,
+      "size": 8
+    },
+    "previous_macro.10": {
+      "address": 287248,
+      "size": 8
+    },
+    "prompt": {
+      "address": 287168,
+      "size": 8
+    },
+    "puddle.0": {
+      "address": 287152,
+      "size": 8
+    },
+    "puddle.1": {
+      "address": 286704,
+      "size": 8
+    },
+    "punct": {
+      "address": 286448,
+      "size": 8
+    },
+    "quotereg": {
+      "address": 286560,
+      "size": 64
+    },
+    "quotestr": {
+      "address": 286472,
+      "size": 8
+    },
+    "ran_a_tool": {
+      "address": 285648,
+      "size": 1
+    },
+    "rcopts": {
+      "address": 279424,
+      "size": 1136
+    },
+    "recook": {
+      "address": 285650,
+      "size": 1
+    },
+    "recording.lto_priv.0": {
+      "address": 287176,
+      "size": 1
+    },
+    "refresh_needed": {
+      "address": 285665,
+      "size": 1
+    },
+    "registername": {
+      "address": 286904,
+      "size": 8
+    },
+    "regmatches": {
+      "address": 287008,
+      "size": 80
+    },
+    "replace_history": {
+      "address": 286664,
+      "size": 8
+    },
+    "replacebot": {
+      "address": 286632,
+      "size": 8
+    },
+    "replacetop": {
+      "address": 286648,
+      "size": 8
+    },
+    "report_size": {
+      "address": 283092,
+      "size": 1
+    },
+    "rescind_colors": {
+      "address": 285704,
+      "size": 1
+    },
+    "resized_for_browser": {
+      "address": 285856,
+      "size": 4
+    },
+    "reveal_cursor": {
+      "address": 287207,
+      "size": 1
+    },
+    "sclist": {
+      "address": 285832,
+      "size": 8
+    },
+    "scouring.1": {
+      "address": 287272,
+      "size": 8
+    },
+    "search_history": {
+      "address": 285888,
+      "size": 8
+    },
+    "search_regexp": {
+      "address": 286176,
+      "size": 64
+    },
+    "searchbot": {
+      "address": 285872,
+      "size": 8
+    },
+    "searchtop": {
+      "address": 286656,
+      "size": 8
+    },
+    "seen_color_command": {
+      "address": 287112,
+      "size": 1
+    },
+    "selected": {
+      "address": 286144,
+      "size": 8
+    },
+    "sequel_column": {
+      "address": 287312,
+      "size": 8
+    },
+    "shift_held": {
+      "address": 285630,
+      "size": 1
+    },
+    "shiftaltdown": {
+      "address": 286296,
+      "size": 4
+    },
+    "shiftaltleft": {
+      "address": 286308,
+      "size": 4
+    },
+    "shiftaltright": {
+      "address": 286304,
+      "size": 4
+    },
+    "shiftaltup": {
+      "address": 286300,
+      "size": 4
+    },
+    "shiftcontroldown": {
+      "address": 286360,
+      "size": 4
+    },
+    "shiftcontrolend": {
+      "address": 286352,
+      "size": 4
+    },
+    "shiftcontrolhome": {
+      "address": 286356,
+      "size": 4
+    },
+    "shiftcontrolleft": {
+      "address": 286372,
+      "size": 4
+    },
+    "shiftcontrolright": {
+      "address": 286368,
+      "size": 4
+    },
+    "shiftcontrolup": {
+      "address": 286364,
+      "size": 4
+    },
+    "shiftdown": {
+      "address": 286376,
+      "size": 4
+    },
+    "shifted_metas": {
+      "address": 285329,
+      "size": 1
+    },
+    "shiftup": {
+      "address": 286380,
+      "size": 4
+    },
+    "should_pipe": {
+      "address": 286025,
+      "size": 1
+    },
+    "sidebar": {
+      "address": 286700,
+      "size": 4
+    },
+    "spotlighted": {
+      "address": 286692,
+      "size": 1
+    },
+    "stabs.4": {
+      "address": 286872,
+      "size": 4
+    },
+    "start_col.2": {
+      "address": 287320,
+      "size": 8
+    },
+    "start_of_body": {
+      "address": 286944,
+      "size": 8
+    },
+    "startfile": {
+      "address": 285640,
+      "size": 8
+    },
+    "startup_problem": {
+      "address": 286272,
+      "size": 8
+    },
+    "statedir": {
+      "address": 286880,
+      "size": 8
+    },
+    "stderr@GLIBC_2.2.5": {
+      "address": 285280,
+      "size": 8
+    },
+    "stdout@GLIBC_2.2.5": {
+      "address": 285288,
+      "size": 8
+    },
+    "stdscr@NCURSES6_TINFO_5.0.19991023": {
+      "address": 285240,
+      "size": 8
+    },
+    "stripe_column": {
+      "address": 286480,
+      "size": 8
+    },
+    "syntaxes": {
+      "address": 285696,
+      "size": 8
+    },
+    "syntaxstr": {
+      "address": 285688,
+      "size": 8
+    },
+    "tabsize": {
+      "address": 283104,
+      "size": 8
+    },
+    "tailfunc": {
+      "address": 286016,
+      "size": 8
+    },
+    "tailsc": {
+      "address": 286008,
+      "size": 8
+    },
+    "text.1": {
+      "address": 287304,
+      "size": 8
+    },
+    "the_window_resized": {
+      "address": 286512,
+      "size": 4
+    },
+    "till_x": {
+      "address": 287328,
+      "size": 8
+    },
+    "title": {
+      "address": 286680,
+      "size": 8
+    },
+    "topwin": {
+      "address": 286528,
+      "size": 8
+    },
+    "typing_x.lto_priv.0": {
+      "address": 283072,
+      "size": 8
+    },
+    "unicode.4": {
+      "address": 287184,
+      "size": 8
+    },
+    "united_sidescroll": {
+      "address": 283094,
+      "size": 1
+    },
+    "usable_rows": {
+      "address": 286128,
+      "size": 8
+    },
+    "using_utf8": {
+      "address": 285904,
+      "size": 1
+    },
+    "waiting_codes.lto_priv.0": {
+      "address": 286248,
+      "size": 8
+    },
+    "we_are_running": {
+      "address": 285631,
+      "size": 1
+    },
+    "whitelen": {
+      "address": 286416,
+      "size": 8
+    },
+    "whitespace": {
+      "address": 286424,
+      "size": 8
+    },
+    "word_chars": {
+      "address": 285824,
+      "size": 8
+    },
+    "wrap_at": {
+      "address": 286520,
+      "size": 8
+    }
+  },
+  "option_names": [
+    "DONTUSE",
+    "ZERO",
+    "NO_HELP",
+    "CONSTANT_SHOW",
+    "LINE_NUMBERS",
+    "WHITESPACE_DISPLAY",
+    "NO_SYNTAX",
+    "SOFTWRAP",
+    "BREAK_LONG_LINES",
+    "TABS_TO_SPACES",
+    "AUTOINDENT",
+    "SMART_HOME",
+    "CUT_FROM_CURSOR",
+    "USE_MOUSE",
+    "CASE_SENSITIVE",
+    "USE_REGEXP",
+    "BACKWARDS_SEARCH",
+    "COLON_PARSING",
+    "NOREAD_MODE",
+    "LOCKING",
+    "RESTRICTED",
+    "VIEW_MODE",
+    "USE_MAGIC",
+    "NEW_BUFFER",
+    "NO_CONVERT",
+    "NO_NEWLINES",
+    "HISTORYLOG",
+    "POSITIONLOG",
+    "MAKE_BACKUP",
+    "INSECURE_BACKUP",
+    "SAVE_ON_EXIT",
+    "MAKE_IT_UNIX",
+    "PRESERVE",
+    "REBIND_DELETE",
+    "RAW_SEQUENCES",
+    "MODERN_BINDINGS",
+    "LET_THEM_ZAP",
+    "AFTER_ENDS",
+    "WORD_BOUNDS",
+    "AT_BLANKS",
+    "TRIM_BLANKS",
+    "BOOKSTYLE",
+    "NO_WRAP",
+    "JUMPY_SCROLLING",
+    "SOLO_SIDESCROLL",
+    "QUICK_BLANK",
+    "SHOW_CURSOR",
+    "BOLD_TEXT",
+    "EMPTY_LINE",
+    "INDICATOR",
+    "STATEFLAGS",
+    "MINIBAR"
+  ],
+  "schema": 1,
+  "types": {
+    "augmentstruct": {
+      "fields": {
+        "data": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "char"
+        },
+        "filename": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "char"
+        },
+        "lineno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "augmentstruct"
+        }
+      },
+      "kind": "struct",
+      "name": "augmentstruct",
+      "size": 32
+    },
+    "colortype": {
+      "fields": {
+        "attributes": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 8,
+          "signed": true,
+          "size": 4
+        },
+        "bg": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "offset": 4,
+          "signed": true,
+          "size": 2
+        },
+        "end": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "regex_t"
+        },
+        "fg": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "offset": 2,
+          "signed": true,
+          "size": 2
+        },
+        "id": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "offset": 0,
+          "signed": true,
+          "size": 2
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "colortype"
+        },
+        "pairnum": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "offset": 6,
+          "signed": true,
+          "size": 2
+        },
+        "start": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "regex_t"
+        }
+      },
+      "kind": "struct",
+      "name": "colortype",
+      "size": 40
+    },
+    "format_type": {
+      "kind": "enum",
+      "name": "DW_TAG_enumeration_type",
+      "signed": true,
+      "size": 4,
+      "values": {
+        "DOS_FILE": 2,
+        "NIX_FILE": 1,
+        "UNSPECIFIED": 0
+      }
+    },
+    "funcstruct": {
+      "fields": {
+        "blank_after": {
+          "encoding": 2,
+          "kind": "scalar",
+          "name": "bool",
+          "offset": 24,
+          "signed": false,
+          "size": 1
+        },
+        "func": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "DW_TAG_subroutine_type"
+        },
+        "menus": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 28,
+          "signed": true,
+          "size": 4
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "funcstruct"
+        },
+        "phrase": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "char"
+        },
+        "tag": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 8,
+          "size": 8,
+          "target": "char"
+        }
+      },
+      "kind": "struct",
+      "name": "funcstruct",
+      "size": 40
+    },
+    "groupstruct": {
+      "fields": {
+        "bottom_line": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "indentations": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "DW_TAG_pointer_type"
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "groupstruct"
+        },
+        "top_line": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 0,
+          "signed": true,
+          "size": 8
+        }
+      },
+      "kind": "struct",
+      "name": "groupstruct",
+      "size": 32
+    },
+    "keystruct": {
+      "fields": {
+        "expansion": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "char"
+        },
+        "func": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "DW_TAG_subroutine_type"
+        },
+        "keycode": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 8,
+          "signed": true,
+          "size": 4
+        },
+        "keystr": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "char"
+        },
+        "menus": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 12,
+          "signed": true,
+          "size": 4
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 40,
+          "size": 8,
+          "target": "keystruct"
+        },
+        "toggle": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 24,
+          "signed": true,
+          "size": 4
+        }
+      },
+      "kind": "struct",
+      "name": "keystruct",
+      "size": 48
+    },
+    "linestruct": {
+      "fields": {
+        "data": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "char"
+        },
+        "has_anchor": {
+          "encoding": 2,
+          "kind": "scalar",
+          "name": "bool",
+          "offset": 40,
+          "signed": false,
+          "size": 1
+        },
+        "lineno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "multidata": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "short int"
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "prev": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "linestruct"
+        }
+      },
+      "kind": "struct",
+      "name": "linestruct",
+      "size": 48
+    },
+    "lintstruct": {
+      "fields": {
+        "colno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "filename": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "char"
+        },
+        "lineno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 0,
+          "signed": true,
+          "size": 8
+        },
+        "msg": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "char"
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "lintstruct"
+        },
+        "prev": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 40,
+          "size": 8,
+          "target": "lintstruct"
+        }
+      },
+      "kind": "struct",
+      "name": "lintstruct",
+      "size": 48
+    },
+    "message_type": {
+      "kind": "enum",
+      "name": "DW_TAG_enumeration_type",
+      "signed": true,
+      "size": 4,
+      "values": {
+        "AHEM": 5,
+        "ALERT": 7,
+        "HUSH": 1,
+        "INFO": 3,
+        "MILD": 6,
+        "NOTICE": 4,
+        "REMARK": 2,
+        "VACUUM": 0
+      }
+    },
+    "openfilestruct": {
+      "fields": {
+        "brink": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 72,
+          "signed": false,
+          "size": 8
+        },
+        "current": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "current_undo": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 144,
+          "size": 8,
+          "target": "undostruct"
+        },
+        "current_x": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 56,
+          "signed": false,
+          "size": 8
+        },
+        "cursor_row": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 80,
+          "signed": true,
+          "size": 8
+        },
+        "edittop": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "errormessage": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 176,
+          "size": 8,
+          "target": "char"
+        },
+        "filebot": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 16,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "filename": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "char"
+        },
+        "filetop": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 8,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "firstcolumn": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 48,
+          "signed": false,
+          "size": 8
+        },
+        "fmt": {
+          "kind": "enum",
+          "name": "format_type",
+          "offset": 124,
+          "signed": true,
+          "size": 4,
+          "values": {
+            "DOS_FILE": 2,
+            "NIX_FILE": 1,
+            "UNSPECIFIED": 0
+          }
+        },
+        "last_action": {
+          "kind": "enum",
+          "name": "undo_type",
+          "offset": 160,
+          "signed": true,
+          "size": 4,
+          "values": {
+            "ADD": 0,
+            "BACK": 2,
+            "COMMENT": 10,
+            "COPY": 16,
+            "COUPLE_BEGIN": 19,
+            "COUPLE_END": 20,
+            "CUT": 14,
+            "CUT_TO_EOF": 15,
+            "DEL": 3,
+            "ENTER": 1,
+            "INDENT": 8,
+            "INSERT": 18,
+            "JOIN": 4,
+            "OTHER": 21,
+            "PASTE": 17,
+            "PREFLIGHT": 12,
+            "REPLACE": 5,
+            "SPLIT_BEGIN": 6,
+            "SPLIT_END": 7,
+            "UNCOMMENT": 11,
+            "UNINDENT": 9,
+            "ZAP": 13
+          }
+        },
+        "last_saved": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 152,
+          "size": 8,
+          "target": "undostruct"
+        },
+        "lock_filename": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 128,
+          "size": 8,
+          "target": "char"
+        },
+        "mark": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 104,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "mark_x": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 112,
+          "signed": false,
+          "size": 8
+        },
+        "modified": {
+          "encoding": 2,
+          "kind": "scalar",
+          "name": "bool",
+          "offset": 164,
+          "signed": false,
+          "size": 1
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 184,
+          "size": 8,
+          "target": "openfilestruct"
+        },
+        "placewewant": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 64,
+          "signed": false,
+          "size": 8
+        },
+        "prev": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 192,
+          "size": 8,
+          "target": "openfilestruct"
+        },
+        "softmark": {
+          "encoding": 2,
+          "kind": "scalar",
+          "name": "bool",
+          "offset": 120,
+          "signed": false,
+          "size": 1
+        },
+        "spillage_line": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 96,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "statinfo": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 88,
+          "size": 8,
+          "target": "stat"
+        },
+        "syntax": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 168,
+          "size": 8,
+          "target": "syntaxtype"
+        },
+        "totsize": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 40,
+          "signed": false,
+          "size": 8
+        },
+        "undotop": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 136,
+          "size": 8,
+          "target": "undostruct"
+        }
+      },
+      "kind": "struct",
+      "name": "openfilestruct",
+      "size": 200
+    },
+    "regexlisttype": {
+      "fields": {
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 8,
+          "size": 8,
+          "target": "regexlisttype"
+        },
+        "one_rgx": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "regex_t"
+        }
+      },
+      "kind": "struct",
+      "name": "regexlisttype",
+      "size": 16
+    },
+    "regmatch_t": {
+      "fields": {
+        "rm_eo": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "regoff_t",
+          "offset": 4,
+          "signed": true,
+          "size": 4
+        },
+        "rm_so": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "regoff_t",
+          "offset": 0,
+          "signed": true,
+          "size": 4
+        }
+      },
+      "kind": "struct",
+      "name": "DW_TAG_structure_type",
+      "size": 8
+    },
+    "stat": {
+      "fields": {
+        "__glibc_reserved": {
+          "counts": [
+            3
+          ],
+          "element": {
+            "encoding": 5,
+            "kind": "scalar",
+            "name": "__syscall_slong_t",
+            "signed": true,
+            "size": 8
+          },
+          "kind": "array",
+          "name": "DW_TAG_array_type",
+          "offset": 120,
+          "size": 24
+        },
+        "__pad0": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 36,
+          "signed": true,
+          "size": 4
+        },
+        "st_atim": {
+          "kind": "struct",
+          "name": "timespec",
+          "offset": 72,
+          "size": 16
+        },
+        "st_blksize": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "__blksize_t",
+          "offset": 56,
+          "signed": true,
+          "size": 8
+        },
+        "st_blocks": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "__blkcnt_t",
+          "offset": 64,
+          "signed": true,
+          "size": 8
+        },
+        "st_ctim": {
+          "kind": "struct",
+          "name": "timespec",
+          "offset": 104,
+          "size": 16
+        },
+        "st_dev": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__dev_t",
+          "offset": 0,
+          "signed": false,
+          "size": 8
+        },
+        "st_gid": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__gid_t",
+          "offset": 32,
+          "signed": false,
+          "size": 4
+        },
+        "st_ino": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__ino_t",
+          "offset": 8,
+          "signed": false,
+          "size": 8
+        },
+        "st_mode": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__mode_t",
+          "offset": 24,
+          "signed": false,
+          "size": 4
+        },
+        "st_mtim": {
+          "kind": "struct",
+          "name": "timespec",
+          "offset": 88,
+          "size": 16
+        },
+        "st_nlink": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__nlink_t",
+          "offset": 16,
+          "signed": false,
+          "size": 8
+        },
+        "st_rdev": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__dev_t",
+          "offset": 40,
+          "signed": false,
+          "size": 8
+        },
+        "st_size": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "__off_t",
+          "offset": 48,
+          "signed": true,
+          "size": 8
+        },
+        "st_uid": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "__uid_t",
+          "offset": 28,
+          "signed": false,
+          "size": 4
+        }
+      },
+      "kind": "struct",
+      "name": "stat",
+      "size": 144
+    },
+    "syntaxtype": {
+      "fields": {
+        "augmentations": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "augmentstruct"
+        },
+        "color": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 88,
+          "size": 8,
+          "target": "colortype"
+        },
+        "comment": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 80,
+          "size": 8,
+          "target": "char"
+        },
+        "extensions": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 32,
+          "size": 8,
+          "target": "regexlisttype"
+        },
+        "filename": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 8,
+          "size": 8,
+          "target": "char"
+        },
+        "formatter": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 64,
+          "size": 8,
+          "target": "char"
+        },
+        "headers": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 40,
+          "size": 8,
+          "target": "regexlisttype"
+        },
+        "lineno": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 16,
+          "signed": false,
+          "size": 8
+        },
+        "linter": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 56,
+          "size": 8,
+          "target": "char"
+        },
+        "magics": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 48,
+          "size": 8,
+          "target": "regexlisttype"
+        },
+        "multiscore": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "offset": 96,
+          "signed": true,
+          "size": 2
+        },
+        "name": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 0,
+          "size": 8,
+          "target": "char"
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 104,
+          "size": 8,
+          "target": "syntaxtype"
+        },
+        "tabstring": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 72,
+          "size": 8,
+          "target": "char"
+        }
+      },
+      "kind": "struct",
+      "name": "syntaxtype",
+      "size": 112
+    },
+    "termios": {
+      "fields": {
+        "c_cc": {
+          "counts": [
+            32
+          ],
+          "element": {
+            "encoding": 8,
+            "kind": "scalar",
+            "name": "cc_t",
+            "signed": false,
+            "size": 1
+          },
+          "kind": "array",
+          "name": "DW_TAG_array_type",
+          "offset": 17,
+          "size": 32
+        },
+        "c_cflag": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "tcflag_t",
+          "offset": 8,
+          "signed": false,
+          "size": 4
+        },
+        "c_iflag": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "tcflag_t",
+          "offset": 0,
+          "signed": false,
+          "size": 4
+        },
+        "c_ispeed": {
+          "anonymous_union_aliases": [
+            "c_ispeed",
+            "__ispeed"
+          ],
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "speed_t",
+          "offset": 52,
+          "signed": false,
+          "size": 4
+        },
+        "c_lflag": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "tcflag_t",
+          "offset": 12,
+          "signed": false,
+          "size": 4
+        },
+        "c_line": {
+          "encoding": 8,
+          "kind": "scalar",
+          "name": "cc_t",
+          "offset": 16,
+          "signed": false,
+          "size": 1
+        },
+        "c_oflag": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "tcflag_t",
+          "offset": 4,
+          "signed": false,
+          "size": 4
+        },
+        "c_ospeed": {
+          "anonymous_union_aliases": [
+            "c_ospeed",
+            "__ospeed"
+          ],
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "speed_t",
+          "offset": 56,
+          "signed": false,
+          "size": 4
+        }
+      },
+      "kind": "struct",
+      "name": "termios",
+      "size": 60
+    },
+    "timespec": {
+      "fields": {
+        "tv_nsec": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "__syscall_slong_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "tv_sec": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "__time_t",
+          "offset": 0,
+          "signed": true,
+          "size": 8
+        }
+      },
+      "kind": "struct",
+      "name": "timespec",
+      "size": 16
+    },
+    "undo_type": {
+      "kind": "enum",
+      "name": "DW_TAG_enumeration_type",
+      "signed": true,
+      "size": 4,
+      "values": {
+        "ADD": 0,
+        "BACK": 2,
+        "COMMENT": 10,
+        "COPY": 16,
+        "COUPLE_BEGIN": 19,
+        "COUPLE_END": 20,
+        "CUT": 14,
+        "CUT_TO_EOF": 15,
+        "DEL": 3,
+        "ENTER": 1,
+        "INDENT": 8,
+        "INSERT": 18,
+        "JOIN": 4,
+        "OTHER": 21,
+        "PASTE": 17,
+        "PREFLIGHT": 12,
+        "REPLACE": 5,
+        "SPLIT_BEGIN": 6,
+        "SPLIT_END": 7,
+        "UNCOMMENT": 11,
+        "UNINDENT": 9,
+        "ZAP": 13
+      }
+    },
+    "undostruct": {
+      "fields": {
+        "cutbuffer": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 56,
+          "size": 8,
+          "target": "linestruct"
+        },
+        "grouping": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 48,
+          "size": 8,
+          "target": "groupstruct"
+        },
+        "head_lineno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 8,
+          "signed": true,
+          "size": 8
+        },
+        "head_x": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 16,
+          "signed": false,
+          "size": 8
+        },
+        "newsize": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 40,
+          "signed": false,
+          "size": 8
+        },
+        "next": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 80,
+          "size": 8,
+          "target": "undostruct"
+        },
+        "strdata": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "offset": 24,
+          "size": 8,
+          "target": "char"
+        },
+        "tail_lineno": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "ssize_t",
+          "offset": 64,
+          "signed": true,
+          "size": 8
+        },
+        "tail_x": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 72,
+          "signed": false,
+          "size": 8
+        },
+        "type": {
+          "kind": "enum",
+          "name": "undo_type",
+          "offset": 0,
+          "signed": true,
+          "size": 4,
+          "values": {
+            "ADD": 0,
+            "BACK": 2,
+            "COMMENT": 10,
+            "COPY": 16,
+            "COUPLE_BEGIN": 19,
+            "COUPLE_END": 20,
+            "CUT": 14,
+            "CUT_TO_EOF": 15,
+            "DEL": 3,
+            "ENTER": 1,
+            "INDENT": 8,
+            "INSERT": 18,
+            "JOIN": 4,
+            "OTHER": 21,
+            "PASTE": 17,
+            "PREFLIGHT": 12,
+            "REPLACE": 5,
+            "SPLIT_BEGIN": 6,
+            "SPLIT_END": 7,
+            "UNCOMMENT": 11,
+            "UNINDENT": 9,
+            "ZAP": 13
+          }
+        },
+        "wassize": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "size_t",
+          "offset": 32,
+          "signed": false,
+          "size": 8
+        },
+        "xflags": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "offset": 4,
+          "signed": true,
+          "size": 4
+        }
+      },
+      "kind": "struct",
+      "name": "undostruct",
+      "size": 88
+    }
+  },
+  "variables": {
+    "allfuncs": [
+      {
+        "address": 285336,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "funcstruct"
+      }
+    ],
+    "also_the_last": [
+      {
+        "address": 286256,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "alt_speller": [
+      {
+        "address": 286456,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "altdelete": [
+      {
+        "address": 286312,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altdown": [
+      {
+        "address": 286336,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altend": [
+      {
+        "address": 286328,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "althome": [
+      {
+        "address": 286332,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altinsert": [
+      {
+        "address": 286316,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altleft": [
+      {
+        "address": 286348,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altpagedown": [
+      {
+        "address": 286320,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altpageup": [
+      {
+        "address": 286324,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altright": [
+      {
+        "address": 286344,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "altup": [
+      {
+        "address": 286340,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "answer": [
+      {
+        "address": 285880,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "arguments": [
+      {
+        "address": 287288,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "DW_TAG_pointer_type"
+      }
+    ],
+    "as_an_at": [
+      {
+        "address": 283112,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "backup_dir": [
+      {
+        "address": 285360,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "bardata": [
+      {
+        "address": 286504,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "int"
+      }
+    ],
+    "brackets": [
+      {
+        "address": 286440,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "byte": [
+      {
+        "address": 287192,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "came_full_circle": [
+      {
+        "address": 287088,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "capacity": [
+      {
+        "address": 285128,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      },
+      {
+        "address": 285168,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      },
+      {
+        "address": 285176,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "color_combo": [
+      {
+        "address": 285728,
+        "counts": [
+          12
+        ],
+        "element": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "size": 8,
+          "target": "colortype"
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 96
+      }
+    ],
+    "column": [
+      {
+        "address": 287296,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "commandname": [
+      {
+        "address": 286496,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "control_C_was_pressed": [
+      {
+        "address": 285628,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "controldelete": [
+      {
+        "address": 286388,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controldown": [
+      {
+        "address": 286400,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlend": [
+      {
+        "address": 286392,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlhome": [
+      {
+        "address": 286396,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlleft": [
+      {
+        "address": 286412,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlright": [
+      {
+        "address": 286408,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlshiftdelete": [
+      {
+        "address": 286384,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "controlup": [
+      {
+        "address": 286404,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "countdown": [
+      {
+        "address": 286488,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "currmenu": [
+      {
+        "address": 283088,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "custom_nanorc": [
+      {
+        "address": 286464,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "cutbottom": [
+      {
+        "address": 286088,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "cutbuffer": [
+      {
+        "address": 285656,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "cycling_aim": [
+      {
+        "address": 286888,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "defaults_allowed": [
+      {
+        "address": 286096,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "depth": [
+      {
+        "address": 286712,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      },
+      {
+        "address": 287160,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "did_credits": [
+      {
+        "address": 286024,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "didfind": [
+      {
+        "address": 286688,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "digit_count": [
+      {
+        "address": 287200,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "digits": [
+      {
+        "address": 287180,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "editwincols": [
+      {
+        "address": 285160,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "editwinrows": [
+      {
+        "address": 285908,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "end_of_intro": [
+      {
+        "address": 286936,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "errors_head": [
+      {
+        "address": 287144,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "errors_tail": [
+      {
+        "address": 287136,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "escapes": [
+      {
+        "address": 287196,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "execute_history": [
+      {
+        "address": 285368,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "executebot": [
+      {
+        "address": 286624,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "executetop": [
+      {
+        "address": 286640,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "exitfunc": [
+      {
+        "address": 286072,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "funcstruct"
+      }
+    ],
+    "filelist": [
+      {
+        "address": 286120,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "DW_TAG_pointer_type"
+      }
+    ],
+    "fill": [
+      {
+        "address": 285144,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "ssize_t",
+        "signed": true,
+        "size": 8
+      }
+    ],
+    "final_status": [
+      {
+        "address": 285344,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "first_escape_was_alone": [
+      {
+        "address": 287204,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "flags": [
+      {
+        "address": 285920,
+        "counts": [
+          4
+        ],
+        "element": {
+          "encoding": 7,
+          "kind": "scalar",
+          "name": "unsigned int",
+          "signed": false,
+          "size": 4
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 16
+      }
+    ],
+    "focusing": [
+      {
+        "address": 283093,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "footwin": [
+      {
+        "address": 286672,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "WINDOW"
+      }
+    ],
+    "foretext": [
+      {
+        "address": 285376,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "from_x": [
+      {
+        "address": 287336,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "gauge": [
+      {
+        "address": 286112,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "give_a_hint": [
+      {
+        "address": 285120,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "gray": [
+      {
+        "address": 255936,
+        "counts": [
+          14
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "signed": true,
+          "size": 2
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 28
+      }
+    ],
+    "has_more": [
+      {
+        "address": 287344,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "have_compiled_regexp": [
+      {
+        "address": 286240,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "have_palette": [
+      {
+        "address": 285629,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "help_text": [
+      {
+        "address": 286920,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "hilite_attribute": [
+      {
+        "address": 283096,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "history_changed": [
+      {
+        "address": 286912,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "homedir": [
+      {
+        "address": 285352,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "hues": [
+      {
+        "address": 256064,
+        "counts": [
+          34,
+          8
+        ],
+        "element": {
+          "encoding": 6,
+          "kind": "scalar",
+          "name": "char",
+          "signed": true,
+          "size": 1
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 272
+      }
+    ],
+    "indices": [
+      {
+        "address": 255968,
+        "counts": [
+          34
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "signed": true,
+          "size": 2
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 68
+      }
+    ],
+    "inhelp": [
+      {
+        "address": 285680,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "inherited_anchor": [
+      {
+        "address": 286080,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "interface_color_pair": [
+      {
+        "address": 285952,
+        "counts": [
+          12
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "signed": true,
+          "size": 4
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 48
+      }
+    ],
+    "is_shorter": [
+      {
+        "address": 285184,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "keep_cutbuffer": [
+      {
+        "address": 285649,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "key_buffer": [
+      {
+        "address": 287216,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "int"
+      }
+    ],
+    "last_escape_was_alone": [
+      {
+        "address": 287205,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "last_search": [
+      {
+        "address": 285896,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "lastcolor": [
+      {
+        "address": 287096,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "colortype"
+      }
+    ],
+    "lastmessage": [
+      {
+        "address": 285860,
+        "kind": "enum",
+        "name": "message_type",
+        "signed": true,
+        "size": 4,
+        "values": {
+          "AHEM": 5,
+          "ALERT": 7,
+          "HUSH": 1,
+          "INFO": 3,
+          "MILD": 6,
+          "NOTICE": 4,
+          "REMARK": 2,
+          "VACUUM": 0
+        }
+      }
+    ],
+    "latest_timestamp": [
+      {
+        "address": 285152,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "time_t",
+        "signed": true,
+        "size": 8
+      }
+    ],
+    "level": [
+      {
+        "address": 255904,
+        "counts": [
+          16
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "short int",
+          "signed": true,
+          "size": 2
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 32
+      }
+    ],
+    "light_from_col": [
+      {
+        "address": 286984,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "light_to_col": [
+      {
+        "address": 286976,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "lineno": [
+      {
+        "address": 287120,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "linger_after_escape": [
+      {
+        "address": 287206,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "list_length": [
+      {
+        "address": 286104,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "list_of_completions": [
+      {
+        "address": 287280,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "completionstruct"
+      }
+    ],
+    "live_syntax": [
+      {
+        "address": 287104,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "syntaxtype"
+      }
+    ],
+    "location": [
+      {
+        "address": 286928,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "lockprog": [
+      {
+        "address": 286056,
+        "counts": [
+          11
+        ],
+        "element": {
+          "encoding": 6,
+          "kind": "scalar",
+          "name": "char",
+          "signed": true,
+          "size": 1
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 11
+      }
+    ],
+    "lockuser": [
+      {
+        "address": 286032,
+        "counts": [
+          17
+        ],
+        "element": {
+          "encoding": 6,
+          "kind": "scalar",
+          "name": "char",
+          "signed": true,
+          "size": 1
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 17
+      }
+    ],
+    "macro_buffer": [
+      {
+        "address": 287256,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "int"
+      }
+    ],
+    "macro_length": [
+      {
+        "address": 287240,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "margin": [
+      {
+        "address": 286696,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "matchbrackets": [
+      {
+        "address": 286432,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "menunames": [
+      {
+        "address": 279296,
+        "counts": [
+          16
+        ],
+        "element": {
+          "kind": "pointer",
+          "name": "DW_TAG_pointer_type",
+          "size": 8,
+          "target": "char"
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 128
+      }
+    ],
+    "menusymbols": [
+      {
+        "address": 255840,
+        "counts": [
+          16
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "signed": true,
+          "size": 4
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 64
+      }
+    ],
+    "meta_key": [
+      {
+        "address": 285328,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "midwin": [
+      {
+        "address": 285936,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "WINDOW"
+      }
+    ],
+    "milestone": [
+      {
+        "address": 287224,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "more_than_one": [
+      {
+        "address": 285632,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "mute_modifiers": [
+      {
+        "address": 285840,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "nanorc": [
+      {
+        "address": 287128,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "newaction": [
+      {
+        "address": 286720,
+        "kind": "struct",
+        "name": "sigaction",
+        "size": 152
+      }
+    ],
+    "nextcodes": [
+      {
+        "address": 287208,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "int"
+      }
+    ],
+    "oldaction": [
+      {
+        "address": 285408,
+        "kind": "struct",
+        "name": "sigaction",
+        "size": 152
+      }
+    ],
+    "oldinterval": [
+      {
+        "address": 285136,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "on_a_vt": [
+      {
+        "address": 285312,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "openfile": [
+      {
+        "address": 285672,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "openfilestruct"
+      }
+    ],
+    "opensyntax": [
+      {
+        "address": 287113,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "operating_dir": [
+      {
+        "address": 285864,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "operatorminus": [
+      {
+        "address": 286284,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "operatorplus": [
+      {
+        "address": 286280,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "operatorslash": [
+      {
+        "address": 286292,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "operatorstar": [
+      {
+        "address": 286288,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "original_state": [
+      {
+        "address": 285568,
+        "kind": "struct",
+        "name": "termios",
+        "size": 60
+      }
+    ],
+    "perturbed": [
+      {
+        "address": 285664,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "pid_of_command": [
+      {
+        "address": 283084,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "pid_t",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "pid_of_sender": [
+      {
+        "address": 283080,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "pid_t",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "piles": [
+      {
+        "address": 286136,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "planted_shortcut": [
+      {
+        "address": 285320,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "keystruct"
+      }
+    ],
+    "plants_pointer": [
+      {
+        "address": 285848,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "pletion_line": [
+      {
+        "address": 286264,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "pletion_x": [
+      {
+        "address": 287264,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "positions_register": [
+      {
+        "address": 286896,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "positionstruct"
+      }
+    ],
+    "present_path": [
+      {
+        "address": 286000,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "previous_length": [
+      {
+        "address": 287232,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "previous_macro": [
+      {
+        "address": 287248,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "int"
+      }
+    ],
+    "prompt": [
+      {
+        "address": 287168,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "puddle": [
+      {
+        "address": 286704,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      },
+      {
+        "address": 287152,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "punct": [
+      {
+        "address": 286448,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "quotereg": [
+      {
+        "address": 286560,
+        "kind": "struct",
+        "name": "regex_t",
+        "size": 64
+      }
+    ],
+    "quotestr": [
+      {
+        "address": 286472,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "ran_a_tool": [
+      {
+        "address": 285648,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "rcopts": [
+      {
+        "address": 279424,
+        "counts": [
+          71
+        ],
+        "element": {
+          "kind": "struct",
+          "name": "rcoption",
+          "size": 16
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 1136
+      }
+    ],
+    "recook": [
+      {
+        "address": 285650,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "recording": [
+      {
+        "address": 287176,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "refresh_needed": [
+      {
+        "address": 285665,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "registername": [
+      {
+        "address": 286904,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "regmatches": [
+      {
+        "address": 287008,
+        "counts": [
+          10
+        ],
+        "element": {
+          "kind": "struct",
+          "name": "regmatch_t",
+          "size": 8
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 80
+      }
+    ],
+    "replace_history": [
+      {
+        "address": 286664,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "replacebot": [
+      {
+        "address": 286632,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "replacetop": [
+      {
+        "address": 286648,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "report_size": [
+      {
+        "address": 283092,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "rescind_colors": [
+      {
+        "address": 285704,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "resized_for_browser": [
+      {
+        "address": 285856,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "sig_atomic_t",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "reveal_cursor": [
+      {
+        "address": 287207,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "sclist": [
+      {
+        "address": 285832,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "keystruct"
+      }
+    ],
+    "scouring": [
+      {
+        "address": 287272,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "openfilestruct"
+      }
+    ],
+    "search_history": [
+      {
+        "address": 285888,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "search_regexp": [
+      {
+        "address": 286176,
+        "kind": "struct",
+        "name": "regex_t",
+        "size": 64
+      }
+    ],
+    "searchbot": [
+      {
+        "address": 285872,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "searchtop": [
+      {
+        "address": 286656,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "linestruct"
+      }
+    ],
+    "seen_color_command": [
+      {
+        "address": 287112,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "selected": [
+      {
+        "address": 286144,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "sequel_column": [
+      {
+        "address": 287312,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "shift_held": [
+      {
+        "address": 285630,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "shiftaltdown": [
+      {
+        "address": 286296,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftaltleft": [
+      {
+        "address": 286308,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftaltright": [
+      {
+        "address": 286304,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftaltup": [
+      {
+        "address": 286300,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontroldown": [
+      {
+        "address": 286360,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontrolend": [
+      {
+        "address": 286352,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontrolhome": [
+      {
+        "address": 286356,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontrolleft": [
+      {
+        "address": 286372,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontrolright": [
+      {
+        "address": 286368,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftcontrolup": [
+      {
+        "address": 286364,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shiftdown": [
+      {
+        "address": 286376,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "shifted_metas": [
+      {
+        "address": 285329,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "shiftup": [
+      {
+        "address": 286380,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "should_pipe": [
+      {
+        "address": 286025,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "sidebar": [
+      {
+        "address": 286700,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "spotlighted": [
+      {
+        "address": 286692,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "stabs": [
+      {
+        "address": 286872,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "int",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "start_col": [
+      {
+        "address": 287320,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "start_of_body": [
+      {
+        "address": 286944,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "startfile": [
+      {
+        "address": 285640,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "openfilestruct"
+      }
+    ],
+    "startup_problem": [
+      {
+        "address": 286272,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "statedir": [
+      {
+        "address": 286880,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "stripe_column": [
+      {
+        "address": 286480,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "ssize_t",
+        "signed": true,
+        "size": 8
+      }
+    ],
+    "syntaxes": [
+      {
+        "address": 285696,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "syntaxtype"
+      }
+    ],
+    "syntaxstr": [
+      {
+        "address": 285688,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "tabsize": [
+      {
+        "address": 283104,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "ssize_t",
+        "signed": true,
+        "size": 8
+      }
+    ],
+    "tailfunc": [
+      {
+        "address": 286016,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "funcstruct"
+      }
+    ],
+    "tailsc": [
+      {
+        "address": 286008,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "keystruct"
+      }
+    ],
+    "text": [
+      {
+        "address": 287304,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "the_window_resized": [
+      {
+        "address": 286512,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "sig_atomic_t",
+        "signed": true,
+        "size": 4
+      }
+    ],
+    "till_x": [
+      {
+        "address": 287328,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "title": [
+      {
+        "address": 286680,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "topwin": [
+      {
+        "address": 286528,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "WINDOW"
+      }
+    ],
+    "typing_x": [
+      {
+        "address": 283072,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "unicode": [
+      {
+        "address": 287184,
+        "encoding": 5,
+        "kind": "scalar",
+        "name": "long int",
+        "signed": true,
+        "size": 8
+      }
+    ],
+    "united_sidescroll": [
+      {
+        "address": 283094,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "usable_rows": [
+      {
+        "address": 286128,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "using_utf8": [
+      {
+        "address": 285904,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "waiting_codes": [
+      {
+        "address": 286248,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ],
+    "we_are_running": [
+      {
+        "address": 285631,
+        "encoding": 2,
+        "kind": "scalar",
+        "name": "bool",
+        "signed": false,
+        "size": 1
+      }
+    ],
+    "whitelen": [
+      {
+        "address": 286416,
+        "counts": [
+          2
+        ],
+        "element": {
+          "encoding": 5,
+          "kind": "scalar",
+          "name": "int",
+          "signed": true,
+          "size": 4
+        },
+        "kind": "array",
+        "name": "DW_TAG_array_type",
+        "size": 8
+      }
+    ],
+    "whitespace": [
+      {
+        "address": 286424,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "word_chars": [
+      {
+        "address": 285824,
+        "kind": "pointer",
+        "name": "DW_TAG_pointer_type",
+        "size": 8,
+        "target": "char"
+      }
+    ],
+    "wrap_at": [
+      {
+        "address": 286520,
+        "encoding": 7,
+        "kind": "scalar",
+        "name": "size_t",
+        "signed": false,
+        "size": 8
+      }
+    ]
+  },
+  "version": "9.3"
+}

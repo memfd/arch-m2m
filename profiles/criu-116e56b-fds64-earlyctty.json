@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "name": "criu-116e56b-fds64-earlyctty",
+  "commit": "116e56ba46382c05066d33a8bbadcc495dbdb644",
+  "binary_sha256": "c3c65750454f56299318f8458959144e0d1e79c5ff9824232fed9b0abc69835d",
+  "files": {
+    "lib/libz.so.1.3.2": {
+      "sha256": "6c78c5e58c3bb49a1cd151a95cdf1a17fe07a91a57a59e0279b984c533075ca9",
+      "bytes": 108560,
+      "mode": 493
+    },
+    "lib/libc.so.6": {
+      "sha256": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+      "bytes": 2215072,
+      "mode": 493
+    },
+    "lib/libffi.so.8.5.0": {
+      "sha256": "b38bb3a55ba04dfbb5be68e881a72385d6c30010afffb1cf1dfc373b72c2278c",
+      "bytes": 51432,
+      "mode": 493
+    },
+    "lib/libnftables.so.1.1.0": {
+      "sha256": "10d290d1cff36cb4c6b87f36236016df9876d3e43375948cf667523463682923",
+      "bytes": 1012576,
+      "mode": 493
+    },
+    "lib/libleancrypto.so.1.9.1": {
+      "sha256": "6f7c44d5854ca7af86556bb300efdda8346f316e652d3f7e7ee0bf5cf55b41c4",
+      "bytes": 2845224,
+      "mode": 493
+    },
+    "lib/libelf-0.197.so": {
+      "sha256": "1cff588f1129943c7391fab3e16d95eaa6586cf3c0483e7f95e50784f1389d94",
+      "bytes": 120920,
+      "mode": 493
+    },
+    "lib/libnettle.so.9.0": {
+      "sha256": "5cfa2daa591d62161d2f26aa4b8347e3704da1b830e9aba0a312ed1b5f0c7a38",
+      "bytes": 370824,
+      "mode": 420
+    },
+    "lib/libbsd.so.0.12.2": {
+      "sha256": "47c3c2954e794bb31bbb6cad5b810d6716d02ee4ef74f3a7f6944e17779b47ac",
+      "bytes": 76664,
+      "mode": 493
+    },
+    "lib/libnftnl.so.11.8.0": {
+      "sha256": "30d4f360f8c92dbe51479c21c283cbc4fcdb4905a54ad004a620f477d735e6f2",
+      "bytes": 221984,
+      "mode": 493
+    },
+    "lib/libmnl.so.0.2.0": {
+      "sha256": "72e7d9125849dcf1d3c35cac255777ffd337f4f9e551d77323bc8213e32d10c0",
+      "bytes": 26648,
+      "mode": 493
+    },
+    "lib/libbpf.so.1.7.0": {
+      "sha256": "6fccb9cb5bd2c5e479e737c7bb5ac267a6da0c4b2bf1a5fc2063d89099043cea",
+      "bytes": 436344,
+      "mode": 493
+    },
+    "lib/libgcc_s.so.1": {
+      "sha256": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+      "bytes": 182512,
+      "mode": 420
+    },
+    "lib/libidn2.so.0.4.0": {
+      "sha256": "9a36fa67dc82ce0e5dc38ef190c76231f532676f7ba13e363fc1df16a9c50a15",
+      "bytes": 133064,
+      "mode": 493
+    },
+    "lib/libprotobuf-c.so.1.0.0": {
+      "sha256": "cd0e20e2b741fd3163005876d44f3188ba692490d7c9fd8bd57f5a5344cbdcdb",
+      "bytes": 42992,
+      "mode": 493
+    },
+    "lib/libzstd.so.1.5.7": {
+      "sha256": "f023d49e85fb22057bfdd21857263d2638b73356c06f3b342f678a75212379f8",
+      "bytes": 939976,
+      "mode": 493
+    },
+    "lib/libnl-3.so.200.26.0": {
+      "sha256": "71ef8ddfe4b010d836715447b2bad98466c6ca4890777bc945bf968a0a18b146",
+      "bytes": 141560,
+      "mode": 493
+    },
+    "lib/libmd.so.0.3.0": {
+      "sha256": "6ac01ca7fb5fb669727d52df7a7b0dcf08d3d00a2f9dc4423e1513cc86cc4217",
+      "bytes": 75888,
+      "mode": 493
+    },
+    "lib/libuuid.so.1.3.0": {
+      "sha256": "7881e0279d5ce79b0d8ace923e94df9b543bc8dd8152df0894358b862e1725be",
+      "bytes": 34976,
+      "mode": 493
+    },
+    "lib/libgnutls.so.30.42.0": {
+      "sha256": "34fb5f09418585343efa342a2a4b57904544d6f562d7179a5eeaca60b0abd0c6",
+      "bytes": 2254952,
+      "mode": 493
+    },
+    "lib/libtasn1.so.6.6.5": {
+      "sha256": "37c55560d3f3a76a039e78e3394e4ab0e17b1d0f68d8a9b9c5916f9842aa4ca1",
+      "bytes": 88088,
+      "mode": 493
+    },
+    "lib/ld-linux-x86-64.so.2": {
+      "sha256": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+      "bytes": 263152,
+      "mode": 493
+    },
+    "lib/libnet.so.9.0.0": {
+      "sha256": "5340fe589fcfaa81322d2f3faa30db5746ba73031457beab024f136ac26fd4fc",
+      "bytes": 112512,
+      "mode": 493
+    },
+    "lib/libgmp.so.10.5.0": {
+      "sha256": "0e263305fd34434c80b9af2ea34fc6131887418d8301e913b3220953dc9a6e49",
+      "bytes": 678528,
+      "mode": 493
+    },
+    "lib/libjansson.so.4.15.1": {
+      "sha256": "d8af5bd21fe80114ca9fa747c1d84998af122a49c6ca26276802f1f813f2995e",
+      "bytes": 92272,
+      "mode": 493
+    },
+    "lib/libhogweed.so.7.0": {
+      "sha256": "93c5553921f308f65488a9877a3dce1284adeff729a011f7b4522ea6b4181a87",
+      "bytes": 284696,
+      "mode": 420
+    },
+    "lib/libp11-kit.so.0.4.11": {
+      "sha256": "1b87739328f0b11906554145ab4e506281644d94a5b6195cd11594aad5e310b8",
+      "bytes": 1708192,
+      "mode": 493
+    },
+    "lib/libunistring.so.5.2.1": {
+      "sha256": "ba7a4afb4b6f823d64ebe324416e182cd42a981dba049e3ddcfa1c9af03cb7f3",
+      "bytes": 1992752,
+      "mode": 493
+    },
+    "run-criu": {
+      "sha256": "79c7879d78435229839cb3cb03ede6d3772937a1232ae0ec1b37511120b9d211",
+      "bytes": 161,
+      "mode": 448
+    },
+    "runtime-manifest.json": {
+      "sha256": "84abf4c7e80f1757b2ae2d536feba4a1d0669d0bba2745ab77843d11f4b9b166",
+      "bytes": 18486,
+      "mode": 384
+    },
+    "bin/criu": {
+      "sha256": "c3c65750454f56299318f8458959144e0d1e79c5ff9824232fed9b0abc69835d",
+      "bytes": 6452592,
+      "mode": 448
+    }
+  },
+  "symlinks": {
+    "lib/libleancrypto.so.1.9": "libleancrypto.so.1.9.1",
+    "lib/libmd.so.0": "libmd.so.0.3.0",
+    "lib/libzstd.so.1": "libzstd.so.1.5.7",
+    "lib/libmnl.so.0": "libmnl.so.0.2.0",
+    "lib/libtasn1.so.6": "libtasn1.so.6.6.5",
+    "lib/libjansson.so.4": "libjansson.so.4.15.1",
+    "lib/libnet.so.9": "libnet.so.9.0.0",
+    "lib/libnettle.so.9": "libnettle.so.9.0",
+    "lib/libnftables.so.1": "libnftables.so.1.1.0",
+    "lib/libhogweed.so.7": "libhogweed.so.7.0",
+    "lib/libffi.so.8": "libffi.so.8.5.0",
+    "lib/libp11-kit.so.0": "libp11-kit.so.0.4.11",
+    "lib/libz.so.1": "libz.so.1.3.2",
+    "lib/libidn2.so.0": "libidn2.so.0.4.0",
+    "lib/libnl-3.so.200": "libnl-3.so.200.26.0",
+    "lib/libgmp.so.10": "libgmp.so.10.5.0",
+    "lib/libuuid.so.1": "libuuid.so.1.3.0",
+    "lib/libelf.so.1": "libelf-0.197.so",
+    "lib/libunistring.so.5": "libunistring.so.5.2.1",
+    "lib/libgnutls.so.30": "libgnutls.so.30.42.0",
+    "lib/libbsd.so.0": "libbsd.so.0.12.2",
+    "lib/libprotobuf-c.so.1": "libprotobuf-c.so.1.0.0",
+    "lib/libbpf.so.1": "libbpf.so.1.7.0",
+    "lib/libnftnl.so.11": "libnftnl.so.11.8.0"
+  },
+  "interpreter": {
+    "path": "/lib64/ld-linux-x86-64.so.2",
+    "sha256": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757"
+  },
+  "runtime_archive_sha256": "22746137ea91ff5141c393e102ed06f5190c2c2e1e6646feb51a83ff041d1d23",
+  "rebuild_requires_new_profile_and_tests": true
+}

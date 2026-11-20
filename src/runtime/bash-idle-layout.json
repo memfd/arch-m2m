@@ -1,0 +1,165 @@
+{
+  "bash_sha256": "c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d",
+  "command": {
+    "flags": {
+      "bytes": 4,
+      "offset": 4
+    },
+    "line": {
+      "bytes": 4,
+      "offset": 8
+    },
+    "redirects": {
+      "bytes": 8,
+      "offset": 16
+    },
+    "type": {
+      "bytes": 4,
+      "offset": 0
+    },
+    "value": {
+      "bytes": 8,
+      "offset": 24
+    }
+  },
+  "globals": {
+    "currently_executing_command": {
+      "bytes": 8,
+      "rva": 1229696
+    },
+    "executing": {
+      "bytes": 4,
+      "rva": 1223072
+    },
+    "executing_builtin": {
+      "bytes": 4,
+      "rva": 1224056
+    },
+    "executing_command_builtin": {
+      "bytes": 4,
+      "rva": 1228960
+    },
+    "funcnest": {
+      "bytes": 4,
+      "rva": 1230508
+    },
+    "global_variables": {
+      "bytes": 8,
+      "rva": 1229920
+    },
+    "group_command_nesting": {
+      "bytes": 4,
+      "rva": 1224088
+    },
+    "interactive": {
+      "bytes": 4,
+      "rva": 1223196
+    },
+    "interactive_shell": {
+      "bytes": 4,
+      "rva": 1223220
+    },
+    "interrupt_execution": {
+      "bytes": 4,
+      "rva": 1229608
+    },
+    "loop_level": {
+      "bytes": 4,
+      "rva": 1229556
+    },
+    "parse_and_execute_level": {
+      "bytes": 4,
+      "rva": 1222500
+    },
+    "reading_shell_script": {
+      "bytes": 4,
+      "rva": 1223068
+    },
+    "retain_fifos": {
+      "bytes": 4,
+      "rva": 1229680
+    },
+    "rl_done": {
+      "bytes": 4,
+      "rva": 1205416
+    },
+    "rl_end": {
+      "bytes": 4,
+      "rva": 1218312
+    },
+    "rl_line_buffer": {
+      "bytes": 8,
+      "rva": 1218472
+    },
+    "rl_line_buffer_len": {
+      "bytes": 4,
+      "module": "readline",
+      "rva": 370216
+    },
+    "rl_point": {
+      "bytes": 4,
+      "rva": 1218288
+    },
+    "rl_readline_state": {
+      "bytes": 8,
+      "rva": 1205608
+    },
+    "running_trap": {
+      "bytes": 4,
+      "rva": 1229652
+    },
+    "shell_variables": {
+      "bytes": 8,
+      "rva": 1222984
+    },
+    "sourcelevel": {
+      "bytes": 4,
+      "rva": 1229616
+    },
+    "subshell_environment": {
+      "bytes": 4,
+      "rva": 1222996
+    },
+    "subshell_level": {
+      "bytes": 4,
+      "rva": 1229548
+    },
+    "the_line": {
+      "bytes": 8,
+      "module": "readline",
+      "rva": 371664
+    },
+    "trap_list": {
+      "bytes": 544,
+      "rva": 1228416
+    },
+    "variable_context": {
+      "bytes": 4,
+      "rva": 1229704
+    },
+    "waiting_for_child": {
+      "bytes": 4,
+      "rva": 1230680
+    }
+  },
+  "readline_path": "/usr/lib/libreadline.so.8.3",
+  "readline_sha256": "c55b53a98e218df23f2f90ca1015974e122be2ee1d5fc93db1cc097440699b65",
+  "simple": {
+    "flags": {
+      "bytes": 4,
+      "offset": 0
+    },
+    "line": {
+      "bytes": 4,
+      "offset": 4
+    },
+    "redirects": {
+      "bytes": 8,
+      "offset": 16
+    },
+    "words": {
+      "bytes": 8,
+      "offset": 8
+    }
+  }
+}

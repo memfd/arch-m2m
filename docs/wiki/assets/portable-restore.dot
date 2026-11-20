@@ -1,0 +1,18 @@
+digraph portable_restore {
+    graph [bgcolor="#ffffff", pad=0.22, nodesep=0.35, ranksep=0.48, rankdir=TB, splines=polyline];
+    node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=16, margin="0.22,0.11", color="#36546a", fillcolor="#edf4f8", fontcolor="#112c3c", penwidth=1.5];
+    edge [fontname="DejaVu Sans", fontsize=13, fontcolor="#203b4b", color="#36546a", penwidth=1.5, arrowsize=0.8];
+
+    source [label="tmux + Bash + nano"];
+    bundle [label="arch-m2m-semantic v1\nmanifest.json + data", fillcolor="#e0f2ea"];
+    candidate [label="tmux + Bash + nano\nPID, PTY, SID, PGID"];
+    compare [label="verify applications + resources"];
+    criu [label="CRIU dump / restore"];
+    clone [label="verify independent instance"];
+    ready [label="activate candidate", fillcolor="#e0f2ea"];
+
+    source -> bundle [label="  capture"];
+    bundle -> candidate [label="  restore"];
+    candidate -> compare;
+    compare -> criu -> clone -> ready;
+}

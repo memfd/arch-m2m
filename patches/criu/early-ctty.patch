@@ -1,0 +1,282 @@
+--- a/criu/tty.c
++++ b/criu/tty.c
+@@ -10,6 +10,7 @@
+ #include <sys/mman.h>
+ #include <sys/ioctl.h>
+ #include <termios.h>
++#include <sched.h>
+ #include <linux/major.h>
+ 
+ #include "types.h"
+@@ -102,6 +103,7 @@
+ 	struct tty_data_entry *tty_data;
+ 
+ 	int fdstore_id;
++	bool early_ctty;
+ };
+ 
+ struct tty_dump_info {
+@@ -1580,6 +1582,171 @@
+ 	return tty_setup_orphan_slavery();
+ }
+ 
++/*
++ * Opt-in scoped fix for controlling-terminal inheritance. The ordinary file
++ * stage happens after all tasks have forked; TIOCSCTTY only updates the caller,
++ * so non-session-leader children otherwise never acquire signal->tty.
++ *
++ * Prepare the real master once, before descendants fork, and retain it in the
++ * existing fdstore. Set parameters before the session leader attaches, then
++ * let its same-session children inherit the controlling terminal naturally.
++ * The normal file stage reuses this same master and restores foreground PGID.
++ *
++ * The images do not encode per-task tty_nr. Require the opt-in and the narrow
++ * internal-PTY topology validated here instead of guessing for arbitrary trees.
++ */
++static bool tty_has_same_session_child(struct pstree_item *leader)
++{
++	struct pstree_item *child;
++
++	list_for_each_entry(child, &leader->children, sibling) {
++		if (child->sid == leader->sid && !restore_before_setsid(child))
++			return true;
++	}
++	return false;
++}
++
++static bool tty_task_has_pair(struct pstree_item *item, struct tty_info *master)
++{
++	struct fdinfo_list_entry *fle;
++	struct tty_info *info;
++
++	list_for_each_entry(fle, &rsti(item)->fds, ps_list) {
++		if (fle->fake || fle->fe->type != FD_TYPES__TTY)
++			continue;
++		info = container_of(fle->desc, struct tty_info, d);
++		if (is_pty(info->driver) && info->tie->pty->index == master->tie->pty->index &&
++		    info->tie->sid == master->tie->sid)
++			return true;
++	}
++	return false;
++}
++
++static int tty_check_early_scope(struct pstree_item *leader, struct tty_info *master)
++{
++	struct pstree_item *item;
++	struct tty_info *peer;
++
++	if (root_ns_mask & (CLONE_NEWNS | CLONE_NEWUSER)) {
++		pr_err("early-ctty: restoring new mount/user namespaces is unsupported\n");
++		return -1;
++	}
++	if (!is_pty(master->driver) || !tty_is_master(master) || master->inherit ||
++	    !master->link || tty_is_master(master->link) || !tty_has_active_pair(master) ||
++	    master->tie->locked || master->tie->exclusive || master->tie->packet_mode ||
++	    (master->tty_data && master->tty_data->tde->data.len) ||
++	    (master->link->tty_data && master->link->tty_data->tde->data.len)) {
++		pr_err("early-ctty: requires an unlocked, unqueued internal PTY pair\n");
++		return -1;
++	}
++	list_for_each_entry(peer, &master->sibling, sibling) {
++		if (!is_pty(peer->driver) || tty_is_master(peer) || peer->inherit ||
++		    peer->tie->sid != master->tie->sid || peer->tie->locked || peer->tie->exclusive ||
++		    peer->tie->packet_mode || (peer->tty_data && peer->tty_data->tde->data.len)) {
++			pr_err("early-ctty: ambiguous PTY peers are unsupported\n");
++			return -1;
++		}
++	}
++	for_each_pstree_item(item) {
++		if (item->sid != leader->sid)
++			continue;
++		if (item->pid->state != TASK_ALIVE || !item->ids || !root_item->ids ||
++		    item->ids->mnt_ns_id != root_item->ids->mnt_ns_id ||
++		    (item->born_sid != -1 && item->born_sid != leader->sid) ||
++		    (item != leader && (!item->parent || item->parent->sid != leader->sid)) ||
++		    !tty_task_has_pair(item, master)) {
++			pr_err("early-ctty: unsupported session-member topology at %d\n", vpid(item));
++			return -1;
++		}
++	}
++	return 0;
++}
++
++int tty_prepare_early_cttys(void)
++{
++	struct pstree_item *leader;
++	struct tty_info *info;
++	int master = -1, slave = -1, id;
++
++	if (!opts.early_ctty)
++		return 0;
++
++	list_for_each_entry(info, &all_ttys, list) {
++		if (!info->tie->sid || info->ctl_tty != info)
++			continue;
++		leader = find_first_sid(info->tie->sid);
++		if (!leader || vpid(leader) != leader->sid || !tty_has_same_session_child(leader))
++			continue;
++		if (tty_check_early_scope(leader, info))
++			return -1;
++
++		master = pty_open_ptmx_index(info->reg_d, info, info->tfe->flags);
++		if (master < 0)
++			goto err;
++		if (unlock_pty(master) || restore_tty_params(master, info))
++			goto err;
++		slave = open_tty_reg(info->link->reg_d, O_RDWR);
++		if (slave < 0 || restore_tty_params(slave, info->link))
++			goto err;
++		close_safe(&slave);
++
++		if (info->fdstore_id < 0) {
++			id = fdstore_add(master);
++			if (id < 0)
++				goto err;
++			info->fdstore_id = id;
++		}
++		close_safe(&master);
++		info->early_ctty = true;
++		pr_info("early-ctty: prepared PTY index %d for SID %d in fdstore %d before child forks\n",
++			info->tie->pty->index, leader->sid, info->fdstore_id);
++	}
++	return 0;
++err:
++	close_safe(&slave);
++	close_safe(&master);
++	pr_err("early-ctty: native PTY preparation failed\n");
++	return -1;
++}
++
++int tty_restore_early_ctty(void)
++{
++	struct tty_info *info;
++	pid_t sid;
++	int fd, ret;
++
++	if (!opts.early_ctty)
++		return 0;
++	list_for_each_entry(info, &all_ttys, list) {
++		if (!info->early_ctty || info->tie->sid != current->sid)
++			continue;
++		if (vpid(current) == current->sid) {
++			fd = open_tty_reg(info->link->reg_d, O_RDONLY);
++			if (fd < 0)
++				return -1;
++			ret = tty_set_sid(fd);
++		} else {
++			/* This must have been inherited at fork, not repaired later. */
++			fd = open("/dev/tty", O_RDONLY | O_NOCTTY | O_CLOEXEC);
++			if (fd < 0) {
++				pr_perror("early-ctty: %d did not inherit its controlling tty", vpid(current));
++				return -1;
++			}
++			ret = 0;
++		}
++		if (!ret && (ioctl(fd, TIOCGSID, &sid) || sid != current->sid)) {
++			pr_err("early-ctty: %d has wrong controlling session\n", vpid(current));
++			ret = -1;
++		}
++		close(fd);
++		if (ret)
++			return -1;
++		pr_info("early-ctty: %d %s PTY index %d SID %d before same-session children\n", vpid(current),
++			vpid(current) == current->sid ? "acquired" : "inherited", info->tie->pty->index, current->sid);
++	}
++	return 0;
++}
++
+ static int verify_termios(u32 id, TermiosEntry *e)
+ {
+ 	if (e && e->n_c_cc < TERMIOS_NCC) {
+@@ -1761,6 +1928,7 @@
+ 	add_post_prepare_cb_once(&prep_tty_restore);
+ 
+ 	info->fdstore_id = -1;
++	info->early_ctty = false;
+ 	return file_desc_add(&info->d, info->tfe->id, &tty_desc_ops);
+ }
+ 
+--- a/criu/cr-restore.c
++++ b/criu/cr-restore.c
+@@ -1493,6 +1493,9 @@
+ 	if (current->parent)
+ 		restore_sid();
+ 
++	if (tty_restore_early_ctty())
++		return -1;
++
+ 	pr_info("Restoring children in our session:\n");
+ 	list_for_each_entry(child, &current->children, sibling) {
+ 		if (restore_before_setsid(child))
+@@ -1629,6 +1632,8 @@
+ 			goto err;
+ 
+ 		if (populate_root_fd_off())
++			goto err;
++		if (tty_prepare_early_cttys())
+ 			goto err;
+ 	}
+ 
+--- a/criu/include/tty.h
++++ b/criu/include/tty.h
+@@ -33,6 +33,8 @@
+ 
+ extern int tty_prep_fds(void);
+ extern int tty_init_restore(void);
++extern int tty_prepare_early_cttys(void);
++extern int tty_restore_early_ctty(void);
+ 
+ extern int devpts_check_bindmount(struct mount_info *m);
+ 
+--- a/criu/include/cr_options.h
++++ b/criu/include/cr_options.h
+@@ -142,6 +142,7 @@
+ 	int restore_sibling;
+ 	bool ext_unix_sk;
+ 	int shell_job;
++	int early_ctty;
+ 	int handle_file_locks;
+ 	int tcp_established_ok;
+ 	int tcp_close;
+--- a/criu/config.c
++++ b/criu/config.c
+@@ -642,6 +642,7 @@
+ 		{ "action-script", required_argument, 0, 1049 },
+ 		BOOL_OPT(LREMAP_PARAM, &opts.link_remap_ok),
+ 		BOOL_OPT(OPT_SHELL_JOB, &opts.shell_job),
++		BOOL_OPT("early-ctty", &opts.early_ctty),
+ 		BOOL_OPT(OPT_FILE_LOCKS, &opts.handle_file_locks),
+ 		BOOL_OPT("page-server", &opts.use_page_server),
+ 		{ "address", required_argument, 0, 1051 },
+--- a/criu/crtools.c
++++ b/criu/crtools.c
+@@ -457,6 +457,7 @@
+ 	       "  --ghost-fiemap        enable dumping of deleted files using fiemap\n"
+ 	       "  --action-script FILE  add an external action script\n"
+ 	       "  -j|--" OPT_SHELL_JOB "        allow one to dump and restore shell jobs\n"
++	       "  --early-ctty          scoped internal-PTY ctty inheritance before child fork\n"
+ 	       "  -l|--" OPT_FILE_LOCKS "       handle file locks, for safety, only used for container\n"
+ 	       "  -L|--libdir           path to a plugin directory (by default " CR_PLUGIN_DEFAULT ")\n"
+ 	       "  --timeout NUM         a timeout (in seconds) on collecting tasks during dump\n"
+--- a/Documentation/criu.txt
++++ b/Documentation/criu.txt
+@@ -313,6 +313,19 @@
+     discovered automatically (usually via */proc*). This option is
+     useful when one needs *criu* to skip some controllers.
+ 
++*--early-ctty*::
++    Private opt-in restore extension for an in-tree session leader with
++    same-session children that all hold the same internal PTY pair. Prepare
++    the real master in fdstore, restore terminal parameters, and acquire the
++    controlling terminal after setsid but before child fork. The ordinary
++    descriptor restore reuses that master and sets the final foreground group.
++    This avoids silently losing the nonleader child's controlling terminal.
++    New/different mount or user namespaces, orphan/external/locked/exclusive/
++    packet-mode/queued PTYs and ambiguous session-member topologies are
++    rejected. This flag assumes every selected same-session member really had
++    a controlling tty; the old image format does not encode per-task tty_nr.
++    It changes no dump image format and is off by default.
++
+ *--cgroup-yard* 'path'::
+     Instead of trying to mount cgroups in CRIU, provide a path to a directory
+     with already created cgroup yard. Useful if you don't want to grant

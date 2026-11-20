@@ -1,0 +1,3141 @@
+{
+  "ARITH_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "exp",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      }
+    ],
+    "name": "ARITH_COM",
+    "size": 16,
+    "type": "struct arith_com"
+  },
+  "ARITH_FOR_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "init",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "test",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "step",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "action",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "ARITH_FOR_COM",
+    "size": 40,
+    "type": "struct arith_for_com"
+  },
+  "ARRAY": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "long",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "max_index",
+        "size": 8,
+        "type": "arrayind_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "long",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "num_elements",
+        "size": 8,
+        "type": "arrayind_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "struct array_element *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "head",
+        "size": 8,
+        "type": "struct array_element *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct array_element *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "lastref",
+        "size": 8,
+        "type": "struct array_element *",
+        "type_code": 1
+      }
+    ],
+    "name": "ARRAY",
+    "size": 32,
+    "type": "struct array"
+  },
+  "ARRAY_ELEMENT": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "long",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "ind",
+        "size": 8,
+        "type": "arrayind_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "value",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct array_element *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct array_element *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct array_element *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "prev",
+        "size": 8,
+        "type": "struct array_element *",
+        "type_code": 1
+      }
+    ],
+    "name": "ARRAY_ELEMENT",
+    "size": 32,
+    "type": "struct array_element"
+  },
+  "BUCKET_CONTENTS": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct bucket_contents *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct bucket_contents *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "key",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "void *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "data",
+        "size": 8,
+        "type": "void *",
+        "type_code": 1
+      },
+      {
+        "base_type": "unsigned int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "khash",
+        "size": 4,
+        "type": "unsigned int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 224,
+        "bitsize": 0,
+        "name": "times_found",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "BUCKET_CONTENTS",
+    "size": 32,
+    "type": "struct bucket_contents"
+  },
+  "CASE_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "word",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      },
+      {
+        "base_type": "PATTERN_LIST *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "clauses",
+        "size": 8,
+        "type": "PATTERN_LIST *",
+        "type_code": 1
+      }
+    ],
+    "name": "CASE_COM",
+    "size": 24,
+    "type": "struct case_com"
+  },
+  "COMMAND": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "enum command_type",
+        "bitpos": 0,
+        "bitsize": 0,
+        "enum": {
+          "cm_arith": 10,
+          "cm_arith_for": 12,
+          "cm_case": 1,
+          "cm_cond": 11,
+          "cm_connection": 6,
+          "cm_coproc": 14,
+          "cm_for": 0,
+          "cm_function_def": 7,
+          "cm_group": 9,
+          "cm_if": 3,
+          "cm_select": 5,
+          "cm_simple": 4,
+          "cm_subshell": 13,
+          "cm_until": 8,
+          "cm_while": 2
+        },
+        "name": "type",
+        "size": 4,
+        "type": "enum command_type",
+        "type_code": 5
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "REDIRECT *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "redirects",
+        "size": 8,
+        "type": "REDIRECT *",
+        "type_code": 1
+      },
+      {
+        "base_type": "union {...}",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "value",
+        "size": 8,
+        "type": "union {...}",
+        "type_code": 4
+      }
+    ],
+    "name": "COMMAND",
+    "size": 32,
+    "type": "struct command"
+  },
+  "COMMAND.value": {
+    "fields": [
+      {
+        "base_type": "struct for_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "For",
+        "size": 8,
+        "type": "struct for_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct case_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Case",
+        "size": 8,
+        "type": "struct case_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct while_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "While",
+        "size": 8,
+        "type": "struct while_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct if_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "If",
+        "size": 8,
+        "type": "struct if_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct connection *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Connection",
+        "size": 8,
+        "type": "struct connection *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct simple_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Simple",
+        "size": 8,
+        "type": "struct simple_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct function_def *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Function_def",
+        "size": 8,
+        "type": "struct function_def *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct group_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Group",
+        "size": 8,
+        "type": "struct group_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct select_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Select",
+        "size": 8,
+        "type": "struct select_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct arith_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Arith",
+        "size": 8,
+        "type": "struct arith_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct cond_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Cond",
+        "size": 8,
+        "type": "struct cond_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct arith_for_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "ArithFor",
+        "size": 8,
+        "type": "struct arith_for_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct subshell_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Subshell",
+        "size": 8,
+        "type": "struct subshell_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct coproc_com *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "Coproc",
+        "size": 8,
+        "type": "struct coproc_com *",
+        "type_code": 1
+      }
+    ],
+    "size": 8,
+    "type": "union {...}"
+  },
+  "COMPSPEC": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "refcount",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned long",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "actions",
+        "size": 8,
+        "type": "unsigned long",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned long",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "options",
+        "size": 8,
+        "type": "unsigned long",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "globpat",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "words",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "prefix",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 384,
+        "bitsize": 0,
+        "name": "suffix",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 448,
+        "bitsize": 0,
+        "name": "funcname",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 512,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 576,
+        "bitsize": 0,
+        "name": "lcommand",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 640,
+        "bitsize": 0,
+        "name": "filterpat",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "name": "COMPSPEC",
+    "size": 88,
+    "type": "struct compspec"
+  },
+  "COND_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "type",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "op",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct cond_com *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "left",
+        "size": 8,
+        "type": "struct cond_com *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct cond_com *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "right",
+        "size": 8,
+        "type": "struct cond_com *",
+        "type_code": 1
+      }
+    ],
+    "name": "COND_COM",
+    "size": 40,
+    "type": "struct cond_com"
+  },
+  "CONNECTION": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "ignore",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "first",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "second",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "connector",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "CONNECTION",
+    "size": 32,
+    "type": "struct connection"
+  },
+  "COPROC": {
+    "error": "No type named COPROC."
+  },
+  "COPROC_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "COPROC_COM",
+    "size": 24,
+    "type": "struct coproc_com"
+  },
+  "Coproc": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "c_name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "c_pid",
+        "size": 4,
+        "type": "pid_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "c_rfd",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "c_wfd",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "c_rsave",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "c_wsave",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 224,
+        "bitsize": 0,
+        "name": "c_flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "c_status",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 288,
+        "bitsize": 0,
+        "name": "c_lock",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "size": 40,
+    "type": "struct coproc"
+  },
+  "FOR_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "map_list",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "action",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "FOR_COM",
+    "size": 32,
+    "type": "struct for_com"
+  },
+  "FUNCTION_DEF": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "source_file",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "name": "FUNCTION_DEF",
+    "size": 32,
+    "type": "struct function_def"
+  },
+  "GROUP_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "ignore",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "GROUP_COM",
+    "size": 16,
+    "type": "struct group_com"
+  },
+  "HASH_TABLE": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "BUCKET_CONTENTS **",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "bucket_array",
+        "size": 8,
+        "type": "BUCKET_CONTENTS **",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "nbuckets",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "nentries",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "HASH_TABLE",
+    "size": 16,
+    "type": "struct hash_table"
+  },
+  "HISTORY_STATE": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "HIST_ENTRY **",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "entries",
+        "size": 8,
+        "type": "HIST_ENTRY **",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "offset",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "length",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "size",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "HISTORY_STATE",
+    "size": 24,
+    "type": "struct _hist_state"
+  },
+  "HIST_ENTRY": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "line",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "timestamp",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "void *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "data",
+        "size": 8,
+        "type": "histdata_t",
+        "type_code": 1
+      }
+    ],
+    "name": "HIST_ENTRY",
+    "size": 24,
+    "type": "struct _hist_entry"
+  },
+  "IF_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "test",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "true_case",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "false_case",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "IF_COM",
+    "size": 32,
+    "type": "struct if_com"
+  },
+  "JOB": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "wd",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "PROCESS *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "pipe",
+        "size": 8,
+        "type": "PROCESS *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "pgrp",
+        "size": 4,
+        "type": "pid_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "enum {...}",
+        "bitpos": 160,
+        "bitsize": 0,
+        "enum": {
+          "JDEAD": 4,
+          "JMIXED": 8,
+          "JNONE": -1,
+          "JRUNNING": 1,
+          "JSTOPPED": 2
+        },
+        "name": "state",
+        "size": 4,
+        "type": "JOB_STATE",
+        "type_code": 5
+      },
+      {
+        "base_type": "int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "deferred",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "sh_vptrfunc_t *",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "j_cleanup",
+        "size": 8,
+        "type": "sh_vptrfunc_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "void *",
+        "bitpos": 384,
+        "bitsize": 0,
+        "name": "cleanarg",
+        "size": 8,
+        "type": "void *",
+        "type_code": 1
+      }
+    ],
+    "name": "JOB",
+    "size": 56,
+    "type": "struct job"
+  },
+  "KEYMAP_ENTRY": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "type",
+        "size": 1,
+        "type": "char",
+        "type_code": 8
+      },
+      {
+        "base_type": "rl_command_func_t *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "function",
+        "size": 8,
+        "type": "rl_command_func_t *",
+        "type_code": 1
+      }
+    ],
+    "name": "KEYMAP_ENTRY",
+    "size": 16,
+    "type": "struct _keymap_entry"
+  },
+  "Keymap": {
+    "code": 1,
+    "fields": [],
+    "name": "Keymap",
+    "size": 8,
+    "type": "KEYMAP_ENTRY *"
+  },
+  "PATH_DATA": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "path",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "PATH_DATA",
+    "size": 16,
+    "type": "struct _pathdata"
+  },
+  "PATTERN_LIST": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct pattern_list *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct pattern_list *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "patterns",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "action",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "PATTERN_LIST",
+    "size": 32,
+    "type": "struct pattern_list"
+  },
+  "PROCESS": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct process *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct process *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "pid",
+        "size": 4,
+        "type": "pid_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "status",
+        "size": 4,
+        "type": "WAIT",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "running",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "name": "PROCESS",
+    "size": 32,
+    "type": "struct process"
+  },
+  "REDIRECT": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct redirect *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct redirect *",
+        "type_code": 1
+      },
+      {
+        "base_type": "union {...}",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "redirector",
+        "size": 8,
+        "type": "REDIRECTEE",
+        "type_code": 4
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "rflags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "enum r_instruction",
+        "bitpos": 192,
+        "bitsize": 0,
+        "enum": {
+          "r_append_err_and_out": 19,
+          "r_appending_to": 3,
+          "r_close_this": 9,
+          "r_deblank_reading_until": 8,
+          "r_duplicating_input": 6,
+          "r_duplicating_input_word": 13,
+          "r_duplicating_output": 7,
+          "r_duplicating_output_word": 14,
+          "r_err_and_out": 10,
+          "r_input_direction": 1,
+          "r_input_output": 11,
+          "r_inputa_direction": 2,
+          "r_move_input": 15,
+          "r_move_input_word": 17,
+          "r_move_output": 16,
+          "r_move_output_word": 18,
+          "r_output_direction": 0,
+          "r_output_force": 12,
+          "r_reading_string": 5,
+          "r_reading_until": 4
+        },
+        "name": "instruction",
+        "size": 4,
+        "type": "enum r_instruction",
+        "type_code": 5
+      },
+      {
+        "base_type": "union {...}",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "redirectee",
+        "size": 8,
+        "type": "REDIRECTEE",
+        "type_code": 4
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "here_doc_eof",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "name": "REDIRECT",
+    "size": 48,
+    "type": "struct redirect"
+  },
+  "REDIRECTEE": {
+    "code": 4,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "dest",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "filename",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      }
+    ],
+    "name": "REDIRECTEE",
+    "size": 8,
+    "type": "union {...}"
+  },
+  "SELECT_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "map_list",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "action",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "SELECT_COM",
+    "size": 32,
+    "type": "struct select_com"
+  },
+  "SHELL_VAR": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "value",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "exportstr",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "sh_var_value_func_t *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "dynamic_value",
+        "size": 8,
+        "type": "sh_var_value_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "sh_var_assign_func_t *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "assign_func",
+        "size": 8,
+        "type": "sh_var_assign_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "attributes",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 352,
+        "bitsize": 0,
+        "name": "context",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "SHELL_VAR",
+    "size": 48,
+    "type": "struct variable"
+  },
+  "SIMPLE_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "WORD_LIST *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "words",
+        "size": 8,
+        "type": "WORD_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "REDIRECT *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "redirects",
+        "size": 8,
+        "type": "REDIRECT *",
+        "type_code": 1
+      }
+    ],
+    "name": "SIMPLE_COM",
+    "size": 24,
+    "type": "struct simple_com"
+  },
+  "SUBSHELL_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "command",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "SUBSHELL_COM",
+    "size": 16,
+    "type": "struct subshell_com"
+  },
+  "UNDO_LIST": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct undo_list *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct undo_list *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "start",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "end",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "text",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "enum undo_code",
+        "bitpos": 192,
+        "bitsize": 0,
+        "enum": {
+          "UNDO_BEGIN": 2,
+          "UNDO_DELETE": 0,
+          "UNDO_END": 3,
+          "UNDO_INSERT": 1
+        },
+        "name": "what",
+        "size": 4,
+        "type": "enum undo_code",
+        "type_code": 5
+      }
+    ],
+    "name": "UNDO_LIST",
+    "size": 32,
+    "type": "struct undo_list"
+  },
+  "VAR_CONTEXT": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "scope",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "struct var_context *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "up",
+        "size": 8,
+        "type": "struct var_context *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct var_context *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "down",
+        "size": 8,
+        "type": "struct var_context *",
+        "type_code": 1
+      },
+      {
+        "base_type": "HASH_TABLE *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "table",
+        "size": 8,
+        "type": "HASH_TABLE *",
+        "type_code": 1
+      }
+    ],
+    "name": "VAR_CONTEXT",
+    "size": 40,
+    "type": "struct var_context"
+  },
+  "WHILE_COM": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "test",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      },
+      {
+        "base_type": "COMMAND *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "action",
+        "size": 8,
+        "type": "COMMAND *",
+        "type_code": 1
+      }
+    ],
+    "name": "WHILE_COM",
+    "size": 24,
+    "type": "struct while_com"
+  },
+  "WORD_DESC": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "word",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "WORD_DESC",
+    "size": 16,
+    "type": "struct word_desc"
+  },
+  "WORD_LIST": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct word_list *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct word_list *",
+        "type_code": 1
+      },
+      {
+        "base_type": "WORD_DESC *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "word",
+        "size": 8,
+        "type": "WORD_DESC *",
+        "type_code": 1
+      }
+    ],
+    "name": "WORD_LIST",
+    "size": 16,
+    "type": "struct word_list"
+  },
+  "_RL_TTY_CHARS": {
+    "fields": [
+      {
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "t_eof",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 8,
+        "bitsize": 0,
+        "name": "t_eol",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 16,
+        "bitsize": 0,
+        "name": "t_eol2",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 24,
+        "bitsize": 0,
+        "name": "t_erase",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "t_werase",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 40,
+        "bitsize": 0,
+        "name": "t_kill",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 48,
+        "bitsize": 0,
+        "name": "t_reprint",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 56,
+        "bitsize": 0,
+        "name": "t_intr",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "t_quit",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 72,
+        "bitsize": 0,
+        "name": "t_susp",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 80,
+        "bitsize": 0,
+        "name": "t_dsusp",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 88,
+        "bitsize": 0,
+        "name": "t_start",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "t_stop",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 104,
+        "bitsize": 0,
+        "name": "t_lnext",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 112,
+        "bitsize": 0,
+        "name": "t_flush",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      },
+      {
+        "bitpos": 120,
+        "bitsize": 0,
+        "name": "t_status",
+        "size": 1,
+        "type": "unsigned char",
+        "type_code": 8
+      }
+    ],
+    "size": 16
+  },
+  "_rl_cmd": {
+    "error": "No type named _rl_cmd."
+  },
+  "_rl_keyseq_cxt": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "subseq_arg",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "subseq_retval",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "okey",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "KEYMAP_ENTRY *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "dmap",
+        "size": 8,
+        "type": "Keymap",
+        "type_code": 1
+      },
+      {
+        "base_type": "KEYMAP_ENTRY *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "oldmap",
+        "size": 8,
+        "type": "Keymap",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct __rl_keyseq_context *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "ocxt",
+        "size": 8,
+        "type": "struct __rl_keyseq_context *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "childval",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "_rl_keyseq_cxt",
+    "size": 48,
+    "type": "struct __rl_keyseq_context"
+  },
+  "_rl_search_cxt": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "type",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "sflags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "search_string",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "search_string_index",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "search_string_size",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char **",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "lines",
+        "size": 8,
+        "type": "char **",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "allocated_line",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "hlen",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 352,
+        "bitsize": 0,
+        "name": "hindex",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 384,
+        "bitsize": 0,
+        "name": "save_point",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 416,
+        "bitsize": 0,
+        "name": "save_mark",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 448,
+        "bitsize": 0,
+        "name": "save_line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 480,
+        "bitsize": 0,
+        "name": "last_found_line",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 512,
+        "bitsize": 0,
+        "name": "prev_line_found",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "UNDO_LIST *",
+        "bitpos": 576,
+        "bitsize": 0,
+        "name": "save_undo_list",
+        "size": 8,
+        "type": "UNDO_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "KEYMAP_ENTRY *",
+        "bitpos": 640,
+        "bitsize": 0,
+        "name": "keymap",
+        "size": 8,
+        "type": "Keymap",
+        "type_code": 1
+      },
+      {
+        "base_type": "KEYMAP_ENTRY *",
+        "bitpos": 704,
+        "bitsize": 0,
+        "name": "okeymap",
+        "size": 8,
+        "type": "Keymap",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 768,
+        "bitsize": 0,
+        "name": "history_pos",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 800,
+        "bitsize": 0,
+        "name": "direction",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 832,
+        "bitsize": 0,
+        "name": "prevc",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 864,
+        "bitsize": 0,
+        "name": "lastc",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char [16]",
+        "bitpos": 896,
+        "bitsize": 0,
+        "name": "mb",
+        "size": 16,
+        "type": "char [16]",
+        "type_code": 2
+      },
+      {
+        "base_type": "char [16]",
+        "bitpos": 1024,
+        "bitsize": 0,
+        "name": "pmb",
+        "size": 16,
+        "type": "char [16]",
+        "type_code": 2
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 1152,
+        "bitsize": 0,
+        "name": "sline",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 1216,
+        "bitsize": 0,
+        "name": "sline_len",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 1248,
+        "bitsize": 0,
+        "name": "sline_index",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 1280,
+        "bitsize": 0,
+        "name": "search_terminators",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "name": "_rl_search_cxt",
+    "size": 168,
+    "type": "struct __rl_search_context"
+  },
+  "alias_t": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "value",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 1,
+        "type": "char",
+        "type_code": 8
+      }
+    ],
+    "name": "alias_t",
+    "size": 24,
+    "type": "struct alias"
+  },
+  "cplist_t": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct cpelement *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "head",
+        "size": 8,
+        "type": "struct cpelement *",
+        "type_code": 1
+      },
+      {
+        "base_type": "struct cpelement *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "tail",
+        "size": 8,
+        "type": "struct cpelement *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "ncoproc",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "lock",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "size": 24,
+    "type": "struct cplist"
+  },
+  "struct bgpids": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct pidstat *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "storage",
+        "size": 8,
+        "type": "struct pidstat *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "head",
+        "size": 4,
+        "type": "ps_index_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "nalloc",
+        "size": 4,
+        "type": "ps_index_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "npid",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      }
+    ],
+    "name": "struct bgpids",
+    "size": 24,
+    "type": "struct bgpids"
+  },
+  "struct builtin": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "char *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "name",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "sh_builtin_func_t *",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "function",
+        "size": 8,
+        "type": "sh_builtin_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "flags",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char * const *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "long_doc",
+        "size": 8,
+        "type": "char * const *",
+        "type_code": 1
+      },
+      {
+        "base_type": "const char *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "short_doc",
+        "size": 8,
+        "type": "const char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "handle",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      }
+    ],
+    "size": 48,
+    "type": "struct builtin"
+  },
+  "struct jobstats": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "long",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "c_childmax",
+        "size": 8,
+        "type": "long",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "c_living",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "c_reaped",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "c_injobs",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 160,
+        "bitsize": 0,
+        "name": "c_totforked",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "c_totreaped",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 224,
+        "bitsize": 0,
+        "name": "j_jobslots",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "j_lastj",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 288,
+        "bitsize": 0,
+        "name": "j_firstj",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "j_njobs",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 352,
+        "bitsize": 0,
+        "name": "j_ndead",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 384,
+        "bitsize": 0,
+        "name": "j_current",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 416,
+        "bitsize": 0,
+        "name": "j_previous",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "JOB *",
+        "bitpos": 448,
+        "bitsize": 0,
+        "name": "j_lastmade",
+        "size": 8,
+        "type": "JOB *",
+        "type_code": 1
+      },
+      {
+        "base_type": "JOB *",
+        "bitpos": 512,
+        "bitsize": 0,
+        "name": "j_lastasync",
+        "size": 8,
+        "type": "JOB *",
+        "type_code": 1
+      }
+    ],
+    "name": "struct jobstats",
+    "size": 72,
+    "type": "struct jobstats"
+  },
+  "struct pidstat": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "bucket_next",
+        "size": 4,
+        "type": "ps_index_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "bucket_prev",
+        "size": 4,
+        "type": "ps_index_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "pid",
+        "size": 4,
+        "type": "pid_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "short",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "status",
+        "size": 2,
+        "type": "short",
+        "type_code": 8
+      }
+    ],
+    "name": "struct pidstat",
+    "size": 16,
+    "type": "struct pidstat"
+  },
+  "struct pipeline_saver": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "struct process *",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "pipeline",
+        "size": 8,
+        "type": "struct process *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "already_making_children",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "struct pipeline_saver *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "next",
+        "size": 8,
+        "type": "struct pipeline_saver *",
+        "type_code": 1
+      }
+    ],
+    "name": "struct pipeline_saver",
+    "size": 24,
+    "type": "struct pipeline_saver"
+  },
+  "struct readline_state": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "point",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "end",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "mark",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "buflen",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "buffer",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "UNDO_LIST *",
+        "bitpos": 192,
+        "bitsize": 0,
+        "name": "ul",
+        "size": 8,
+        "type": "UNDO_LIST *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 256,
+        "bitsize": 0,
+        "name": "prompt",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 320,
+        "bitsize": 0,
+        "name": "rlstate",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 352,
+        "bitsize": 0,
+        "name": "done",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "KEYMAP_ENTRY *",
+        "bitpos": 384,
+        "bitsize": 0,
+        "name": "kmap",
+        "size": 8,
+        "type": "Keymap",
+        "type_code": 1
+      },
+      {
+        "base_type": "rl_command_func_t *",
+        "bitpos": 448,
+        "bitsize": 0,
+        "name": "lastfunc",
+        "size": 8,
+        "type": "rl_command_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 512,
+        "bitsize": 0,
+        "name": "insmode",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 544,
+        "bitsize": 0,
+        "name": "edmode",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 576,
+        "bitsize": 0,
+        "name": "kseq",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 640,
+        "bitsize": 0,
+        "name": "kseqlen",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 672,
+        "bitsize": 0,
+        "name": "pendingin",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "FILE *",
+        "bitpos": 704,
+        "bitsize": 0,
+        "name": "inf",
+        "size": 8,
+        "type": "FILE *",
+        "type_code": 1
+      },
+      {
+        "base_type": "FILE *",
+        "bitpos": 768,
+        "bitsize": 0,
+        "name": "outf",
+        "size": 8,
+        "type": "FILE *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char *",
+        "bitpos": 832,
+        "bitsize": 0,
+        "name": "macro",
+        "size": 8,
+        "type": "char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "int",
+        "bitpos": 896,
+        "bitsize": 0,
+        "name": "catchsigs",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "int",
+        "bitpos": 928,
+        "bitsize": 0,
+        "name": "catchsigwinch",
+        "size": 4,
+        "type": "int",
+        "type_code": 8
+      },
+      {
+        "base_type": "rl_compentry_func_t *",
+        "bitpos": 960,
+        "bitsize": 0,
+        "name": "entryfunc",
+        "size": 8,
+        "type": "rl_compentry_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "rl_compentry_func_t *",
+        "bitpos": 1024,
+        "bitsize": 0,
+        "name": "menuentryfunc",
+        "size": 8,
+        "type": "rl_compentry_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "rl_compignore_func_t *",
+        "bitpos": 1088,
+        "bitsize": 0,
+        "name": "ignorefunc",
+        "size": 8,
+        "type": "rl_compignore_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "rl_completion_func_t *",
+        "bitpos": 1152,
+        "bitsize": 0,
+        "name": "attemptfunc",
+        "size": 8,
+        "type": "rl_completion_func_t *",
+        "type_code": 1
+      },
+      {
+        "base_type": "const char *",
+        "bitpos": 1216,
+        "bitsize": 0,
+        "name": "wordbreakchars",
+        "size": 8,
+        "type": "const char *",
+        "type_code": 1
+      },
+      {
+        "base_type": "char [64]",
+        "bitpos": 1280,
+        "bitsize": 0,
+        "name": "reserved",
+        "size": 64,
+        "type": "char [64]",
+        "type_code": 2
+      }
+    ],
+    "name": "struct readline_state",
+    "size": 224,
+    "type": "struct readline_state"
+  },
+  "struct termios": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "unsigned int",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "c_iflag",
+        "size": 4,
+        "type": "tcflag_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned int",
+        "bitpos": 32,
+        "bitsize": 0,
+        "name": "c_oflag",
+        "size": 4,
+        "type": "tcflag_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned int",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "c_cflag",
+        "size": 4,
+        "type": "tcflag_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned int",
+        "bitpos": 96,
+        "bitsize": 0,
+        "name": "c_lflag",
+        "size": 4,
+        "type": "tcflag_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "unsigned char",
+        "bitpos": 128,
+        "bitsize": 0,
+        "name": "c_line",
+        "size": 1,
+        "type": "cc_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "cc_t [32]",
+        "bitpos": 136,
+        "bitsize": 0,
+        "name": "c_cc",
+        "size": 32,
+        "type": "cc_t [32]",
+        "type_code": 2
+      },
+      {
+        "anonymous_union_aliases": [
+          "__ispeed",
+          "c_ispeed"
+        ],
+        "base_type": "unsigned int",
+        "bitpos": 416,
+        "bitsize": 0,
+        "name": "c_ispeed",
+        "size": 4,
+        "type": "speed_t",
+        "type_code": 8
+      },
+      {
+        "anonymous_union_aliases": [
+          "__ospeed",
+          "c_ospeed"
+        ],
+        "base_type": "unsigned int",
+        "bitpos": 448,
+        "bitsize": 0,
+        "name": "c_ospeed",
+        "size": 4,
+        "type": "speed_t",
+        "type_code": 8
+      }
+    ],
+    "size": 60,
+    "type": "struct termios"
+  },
+  "struct timeval": {
+    "code": 3,
+    "fields": [
+      {
+        "base_type": "long",
+        "bitpos": 0,
+        "bitsize": 0,
+        "name": "tv_sec",
+        "size": 8,
+        "type": "__time_t",
+        "type_code": 8
+      },
+      {
+        "base_type": "long",
+        "bitpos": 64,
+        "bitsize": 0,
+        "name": "tv_usec",
+        "size": 8,
+        "type": "__suseconds_t",
+        "type_code": 8
+      }
+    ],
+    "size": 16,
+    "type": "struct timeval"
+  }
+}

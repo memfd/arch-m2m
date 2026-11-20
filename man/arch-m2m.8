@@ -1,0 +1,278 @@
+.\" SPDX-License-Identifier: MIT
+.TH ARCH-M2M 8 "2026-11-20" "arch-m2m 0.3.0" "System Administration"
+.SH NAME
+arch-m2m \- export application data and construct fresh native tmux trees
+.SH SYNOPSIS
+.B arch-m2m
+.B \-\-help
+.br
+.B arch-m2m
+.I COMMAND ...
+.br
+.B arch-m2m adapters
+.br
+.B arch-m2m new \-\-name
+.I NEW-NAME
+.RB [ \-\-session " SESSION" ]
+.br
+.B arch-m2m
+.B attach
+.B \-\-owner
+.I OWNER-FILE
+.RB [ \-\-session " SESSION" ]
+.br
+.B arch-m2m ls \-\-owner
+.I OWNER-FILE
+.br
+.B arch-m2m
+.BR verify " | " inspect
+.I BUNDLE
+.br
+.B arch-m2m capture \-\-owner
+.I OWNER-FILE
+.B \-\-output
+.I NEW-DIRECTORY
+.br
+.B arch-m2m restore
+.I BUNDLE
+.B \-\-name
+.I NEW-NAME
+.B \-\-tmux-debug
+.I DWARF-FILE
+.B \-\-criu-runtime
+.I RUNTIME-DIRECTORY
+.B arch-m2m native
+.I COMMAND ...
+.SH DESCRIPTION
+The arch-m2m-semantic archive format uses version 1. The native-semantic-v1 backend exports typed state from a supported owned tmux,
+Bash and nano process tree. It constructs fresh target-native processes and
+rebuilds their application objects using exact registered ABI adapters.
+Source machine registers, stacks, TLS, allocator metadata and CPU dispatch
+pointers are not imported as executable state.
+.PP
+The arch-m2m native commands manage CPU-compatible CRIU images in /srv/arch-m2m/native. It does not rewrite an old
+CRIU image or adopt arbitrary process IDs. A source must have verified ownership
+and startup provenance from the semantic constructor.
+.SH COMMANDS
+.TP
+.B new \-\-name NEW-NAME [\-\-session SESSION]
+Create a fresh owned tmux server and ordinary interactive Bash source. Source
+startup files are not executed. No seed checkpoint is needed and no existing
+process is adopted. This publishes an ordinary fresh source; it is not a claim
+that a checkpoint has already been created. A separate private home is used.
+.TP
+.B attach \-\-owner OWNER-FILE [\-\-session SESSION]
+Connect to a published host semantic instance through an owned private PTY.
+The shared operation lock remains held for the lifetime of the client.
+The usual tmux detach binding closes the client without stopping the server.
+.TP
+.B ls \-\-owner OWNER-FILE
+List sessions in a published host semantic instance. The host source owner,
+script, executable, namespace, cgroup and current boot are checked first.
+.TP
+.B adapters
+List the registered application adapters and their declared coverage. This
+does not inspect a live source or certify a particular CPU or bundle.
+.TP
+.B verify BUNDLE
+Validate the immutable container, every application graph, grid stream and
+cross-resource link. No target process is created. Success establishes data
+integrity and the registered format contract, not a functional restore.
+.TP
+.B inspect BUNDLE
+Report bundle metadata and declared application/resource coverage without
+creating a target. Private text remains in the bundle, not command output.
+.TP
+.B capture \-\-owner OWNER-FILE \-\-output NEW-DIRECTORY
+Capture a supported owned semantic constructor tree into a new immutable
+directory. OWNER-FILE is its constructor-owner.json with matching boot,
+process-start and namespace identities. Startup/configuration receipts are
+required for Nano. Existing output is refused. No arbitrary-PID adoption or
+conversion of legacy v1 images is performed.
+.TP
+.B restore BUNDLE \-\-name NEW-NAME \-\-tmux-debug FILE \-\-criu-runtime DIRECTORY
+Validate and construct a fresh target, perform independent application/resource
+checks and a real native checkpoint/restore proof, then publish its semantic
+instance marker. The exact tmux debug artifact and approved CRIU closure must
+be supplied separately. Existing instance names are refused.
+.PP
+The optional new or restore argument
+.B \-\-lab-root DIRECTORY
+selects the dedicated integration-test mode. For ordinary host operations,
+omit it to use the managed host state directory.
+.PP
+The optional
+.B \-\-helpers-dir
+argument to new or restore supplies a separately trusted generic x86-64 helper
+software bundle with exact binary and installed-source hashes. It is not loaded
+from the semantic data archive. Without it, the native helpers are compiled
+locally with gcc. Publication does not replace the v1 default instance or change
+its runtime. There is no automatic restoration at boot.
+.SH STATE FORMAT
+A private immutable directory contains manifest.json, typed JSON application
+and resource sections, and compressed JSONL grid records. All sections have
+bounded sizes and SHA-256 inventory records. Byte strings carry explicit
+base64, byte length and checksum fields. References use local logical object
+identifiers rather than source addresses.
+.PP
+The format represents complete supported tmux session/window/pane/layout state,
+all allocated screen and scrollback cells, options/environments, bindings,
+paste buffers and saved screens. Bash data includes history/timestamps/undo,
+pending input, variables/arrays, function ASTs, aliases, completion and supported
+job state. Nano data includes buffer lines, cursor/selection, unsaved edits,
+undo/cut/macro state and declared backing/configuration files.
+.PP
+Kernel resources are checked separately: virtual PID/PPID/SID/PGID and PTY
+identities, foreground control, termios, sizes, descriptors, cwd/umask,
+credentials, signal masks, resource limits and time-namespace anchors.
+.SH CAPTURE
+Only the owned application cgroup is frozen. tmux and Bash are read through
+/proc/PID/mem without source inferior calls. Nano additionally requires a
+read-only register/frame certificate for its main-input boundary. Those
+registers and frames are not part of the portable payload.
+.PP
+Every supported application and resource must be covered before the manifest
+is committed. A failed export can retain an incomplete private diagnostic
+directory. Cleanup requests thaw even on failure. Directory existence alone
+is not evidence of a complete bundle.
+.SH NATIVE RESTORE
+Validation precedes target construction. New native processes have fresh libc,
+TLS, allocator, signal/event state and target CPU dispatch. The constructor
+preserves virtual process and PTY numbers in independent namespaces.
+Neutral Bash constructors do not execute source startup files or history.
+A foreground Nano child is created as a real native job; its parent wait
+state is finalized after Nano hydration. tmux is filled last, after producer
+output has drained.
+.PP
+Target-only GDB workers and C helpers use native constructors and allocations.
+Temporary helper mappings must be removed. Independent application re-export,
+complete grid-stream comparison and resource checks precede publication.
+A successful native CRIU dump and separate restore with semantic/resource
+readback are also required by the transaction contract. An exit-zero CRIU
+process alone cannot satisfy this proof.
+.PP
+A failed import consumes its fresh target. The controller must abort only that
+new instance; it must not retry over partially hydrated memory or stop the
+source. Format verification alone is not a functional restore test.
+.SH PROFILES AND LIMITS
+The initial adapters pin exact Arch ELF builds: tmux3.8,
+Bash5.3.20/Readline8.3.6 and nano9.3, with their registered library ABI facts.
+Version strings are insufficient. Unknown builds, unsupported states and
+unrepresented resources are refused.
+.PP
+No attached tmux clients, active copy/mode continuations, linked/grouped or
+floating/zoomed windows, images/hyperlinks, active external jobs, timers or
+pending terminal I/O are admitted. Ordinary dormant hooks and key bindings
+are retained as data.
+.PP
+Bash must be at a supported primary input boundary or simple foreground-Nano
+wait. Active scripts/functions/traps, secondary prompts, unsupported Readline
+submodes, coprocesses and dynamically loaded builtins are excluded. TMOUT must
+be unset, empty or zero; armed/stale Readline timeout fields are refused because
+no deadline continuation adapter is implemented. A Nano
+foreground command must have no unrepresented continuation after the editor.
+.PP
+Nano requires one named ordinary backing file, the certified main-input state,
+and a trusted startup/configuration receipt. Current on-disk configuration
+cannot establish what an already running editor loaded. History/position logs
+and unknown dependency types are not silently omitted.
+.PP
+The initial Linux provider derives startup provenance from the qualified Nano
+command with explicit ignored configuration and quote pattern, for example
+.BR "nano -I --quotestr=x document.txt" .
+The Bash foreground profile conservatively refuses complex accepted shell
+syntax, including some otherwise safe quoted metacharacter arguments.
+.PP
+The resource profile requires root-owned single-threaded processes and the
+supported internal descriptor graph. Active SSH/TCP, external pipes, arbitrary
+programs and uncoordinated file writers are outside this profile. This does not
+prevent ordinary tmux use; it prevents capture until state is supported.
+.SH REQUIREMENTS
+Linux x86-64, the exact registered native application/library builds, root for
+live operations, cgroup v2 freezer, PID/mount/time namespaces, proc and devpts
+are required. The host provider uses the initial systemd environment.
+.PP
+Semantic import normally requires gcc and gdb. C helpers are compiled from
+installed source with a generic x86-64 ISA; trusted prebuilt helpers can instead
+be provisioned by qualified integration infrastructure. Exact tmux DWARF data
+is supplied separately and checked by hash. Bash and Nano use bundled numeric
+ABI facts. Auto-loading source-controlled GDB scripts and debug downloads are
+disabled by adapter workers.
+.PP
+The native checkpoint qualification additionally requires the approved CRIU
+runtime with its fds64 and explicit early-ctty support. A portable semantic
+bundle does not contain this executable/library closure.
+.PP
+On a host the closure path must be exactly
+.IR /srv/arch-m2m/semantic/runtime/criu-runtime .
+Its state root must already have the verified OWNER marker; instructions for
+initializing a restore-only target without starting a source are installed in
+.IR /usr/share/doc/arch-m2m/docs/administrators/SEMANTIC_SETUP.md .
+The unchanged CRIU launcher also requires dirname in the controller PATH,
+normally provided by coreutils. An arbitrary --criu-runtime directory or stock
+unqualified CRIU executable is refused.
+.SH LIFECYCLE
+Each host instance belongs to its own arch-m2m-semantic-NAME.service unit. The
+semantic CLI currently has no stop command and no automatic boot restoration.
+Export and verify needed state before stopping an instance: stopping its unit
+destroys live memory, and an old owner after reboot is not a checkpoint.
+Use the ownership/operation-lock procedure documented in SEMANTIC_SETUP.md
+to stop only the intended instance without racing an attached client or export.
+.SH FILES
+.TP
+.I /usr/lib/arch-m2m/semantic/
+Installed Python adapters, numeric ABI profiles, GDB workers, native C helpers
+and constructor source. Test-only live probes and generated caches are excluded.
+.TP
+.I /srv/arch-m2m/semantic/
+Separate private operational state for the host semantic provider. Package
+installation does not initialize it or start application processes.
+.TP
+.I /usr/share/doc/arch-m2m/docs/administrators/PORTABILITY.md
+Supported application states, portable resources and CPU requirements.
+.TP
+.I /usr/share/doc/arch-m2m/docs/administrators/SEMANTIC_SETUP.md
+Exact host state/software placement, restore-only initialization and lifecycle.
+.SH FILESYSTEM AND NETWORK
+Fresh semantic instances use private /root, /home and temporary storage with
+independent PID, mount, devpts and time resources. Bounded saved files are
+materialized at their original logical paths within those private projections.
+Programs and libraries come from the registered target userspace; the whole
+source disk is not copied.
+.PP
+Other host paths and network services can remain shared. These namespaces are
+not a full security sandbox. Independent copies must coordinate access to any
+external resources not included in the bundle.
+.PP
+MAC policy is not migrated. The filesystem profile permits only a native
+.B security.selinux
+label equal to its parent directory's inherited label. Such labels are retained
+on the destination, never copied from a portable bundle, removed or rewritten.
+User attributes, ACLs, file capabilities and custom per-file labels are refused.
+Processes must have an unconfined native context and no exec/fscreate/sockcreate/
+keycreate override. The subsequent local native CRIU proof checks exact file
+labels and all available process LSM context attributes again.
+.SH CPU PORTABILITY
+Semantic reconstruction avoids reusing source CPU-dependent runtime state.
+Target binaries must still be runnable on the target CPU. Qualification is
+specific to the tested application/ABI/CPU pair; passing a single component
+test does not certify the whole tree.
+.PP
+A new ordinary CRIU checkpoint made after migration belongs to the target native
+profile. It is not automatically an Intel/AMD-portable semantic dump. The
+original CRIU profile's hardware_independent=false remains unchanged.
+.SH EXIT STATUS
+Zero indicates that the requested operation completed. Nonzero indicates a
+rejected profile/state, missing dependency or failed transaction. A verification
+command that starts no processes cannot establish native restore readiness.
+.SH PRIVACY
+Bundles contain terminal contents, history, variables and editor text. Keep
+them private along with operation logs and CRIU qualification images. Do not
+commit them to the source repository or upload them as public CI artifacts.
+.SH SEE ALSO
+.BR arch-m2m-native (8),
+.BR arch-m2m (7),
+.BR arch-m2m-profile (5),
+.BR criu (8),
+.BR namespaces (7),
+.BR cgroups (7)

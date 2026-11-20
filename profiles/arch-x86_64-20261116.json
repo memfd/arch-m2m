@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "name": "arch-x86_64-20261116",
+  "architecture": "x86_64",
+  "state_root": "/srv/arch-m2m/native",
+  "backend": "criu",
+  "hardware_independent": false,
+  "tested_cpu_family": "Intel x86-64 (one configuration)",
+  "criu_commit": "116e56ba46382c05066d33a8bbadcc495dbdb644",
+  "criu_binary_sha256": "c3c65750454f56299318f8458959144e0d1e79c5ff9824232fed9b0abc69835d",
+  "required_criu_patches": [
+    "fds64",
+    "early-ctty"
+  ],
+  "elf_files": {
+    "/usr/bin/bash": {
+      "sha256": "c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d",
+      "package": "bash",
+      "version": "5.3.20-1"
+    },
+    "/usr/bin/tmux": {
+      "sha256": "f4d25f698c2eae25b742ad8a6d4cb8c7c5309a6ebf586e4e541fc9655de10660",
+      "package": "tmux",
+      "version": "3.8-1"
+    },
+    "/usr/lib/ld-linux-x86-64.so.2": {
+      "sha256": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+      "package": "glibc",
+      "version": "2.44+r50+g1848099f063e-1"
+    },
+    "/usr/lib/libbz2.so.1.0.8": {
+      "sha256": "3265f0647d9157aaa820c5094eba03c5be0f101c49e9ffd21289978b8e1875af",
+      "package": "bzip2",
+      "version": "1.0.8-6"
+    },
+    "/usr/lib/libc.so.6": {
+      "sha256": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+      "package": "glibc",
+      "version": "2.44+r50+g1848099f063e-1"
+    },
+    "/usr/lib/libevent_core-2.1.so.7.0.2": {
+      "sha256": "e3c0662462efc83d67a2d2a7ef388cf9006fca31c9f87f7c39f03421fb2aedde",
+      "package": "libevent",
+      "version": "2.1.13-2"
+    },
+    "/usr/lib/libgcc_s.so.1": {
+      "sha256": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+      "package": "libgcc",
+      "version": "16.2.1+r23+gd564253eb6c8-1"
+    },
+    "/usr/lib/liblzma.so.5.8.4": {
+      "sha256": "6e4dae5b099ec0e40a56beead2e51f858535aa794b5a8574a6723dfc1da8a3c1",
+      "package": "xz",
+      "version": "5.8.4-1"
+    },
+    "/usr/lib/libm.so.6": {
+      "sha256": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+      "package": "glibc",
+      "version": "2.44+r50+g1848099f063e-1"
+    },
+    "/usr/lib/libmagic.so.1.0.0": {
+      "sha256": "348380548afd7f8a8cf2b9787ff44491d8f4da70a7942ad051134a78ea170192",
+      "package": "file",
+      "version": "5.48-1"
+    },
+    "/usr/lib/libncursesw.so.6.6": {
+      "sha256": "7498a0b0f75deb5417e109d1853679f1a6b201e52e03b247c914fec0a36e3a5b",
+      "package": "ncurses",
+      "version": "6.6-2"
+    },
+    "/usr/lib/libreadline.so.8.3": {
+      "sha256": "c55b53a98e218df23f2f90ca1015974e122be2ee1d5fc93db1cc097440699b65",
+      "package": "readline",
+      "version": "8.3.6-1"
+    },
+    "/usr/lib/libresolv.so.2": {
+      "sha256": "ee828b251a61761a9e529a791758ec8a1fbefd85693e2dc23501fedb8cf2f31d",
+      "package": "glibc",
+      "version": "2.44+r50+g1848099f063e-1"
+    },
+    "/usr/lib/libsystemd.so.0.45.0": {
+      "sha256": "1666c3ef4591827c32abb1f62d7556656c038cd2078b0a8ded73de9a33442802",
+      "package": "systemd-libs",
+      "version": "262.1-1"
+    },
+    "/usr/lib/libutempter.so.1.2.3": {
+      "sha256": "73f698103669bf518961f4e86862be8a647ec543872486cb92af32e3ede24eb5",
+      "package": "libutempter",
+      "version": "1.2.3-1"
+    },
+    "/usr/lib/libz.so.1.3.2": {
+      "sha256": "6c78c5e58c3bb49a1cd151a95cdf1a17fe07a91a57a59e0279b984c533075ca9",
+      "package": "zlib",
+      "version": "1:1.3.2-4"
+    },
+    "/usr/lib/libzstd.so.1.5.7": {
+      "sha256": "f023d49e85fb22057bfdd21857263d2638b73356c06f3b342f678a75212379f8",
+      "package": "zstd",
+      "version": "1.5.7-3"
+    },
+    "/usr/bin/nano": {
+      "sha256": "6e4c1da52005cc20b4d2514382e7a5d416ec0fe3afc9d8d212de0454b12e6e0c",
+      "package": "nano",
+      "version": "9.3-1"
+    }
+  },
+  "requires_validated_seed_checkpoint": true
+}

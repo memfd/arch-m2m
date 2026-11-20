@@ -1,0 +1,200 @@
+#!/usr/bin/python3 -I
+"""Connect to an owned native Arch tmux instance from the host."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+
+BASE = Path('/srv/arch-m2m/native')
+DEFAULT = BASE / 'default-instance.json'
+
+
+def controller(*arguments):
+    return ['/usr/bin/python3', '-I', str(BASE / 'runtime/host_control.py'), *arguments]
+
+
+def catalogs(kind):
+    """Show stored names and metadata; this is not a full image verification."""
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    default = json.loads(DEFAULT.read_text()).get('instance') if DEFAULT.is_file() else None
+    print('NAME\tSTATE\tAPPS' + ('\tDEFAULT' if kind == 'instances' else ''))
+    for path in sorted((BASE / kind).iterdir()):
+        if not path.is_dir() or path.is_symlink():
+            continue
+        try:
+            if kind == 'checkpoints':
+                if not (path / 'manifest.private.json').is_file() or not (path / 'validation-gate.json').is_file():
+                    print(path.name + '\tincomplete\t-')
+                    continue
+                manifest = json.loads((path / 'manifest.private.json').read_text())
+                gate = json.loads((path / 'validation-gate.json').read_text())
+                state = 'needs-verify'
+                if manifest.get('status') != 'DUMPED_LEAVE_RUNNING' or not gate.get('production_ready'):
+                    state = 'not-ready'
+                for name, expected in manifest.get('toolkit_profile', {}).items():
+                    if '/' in name or name in ['.', '..']:
+                        state = 'invalid-profile'
+                        break
+                    with (BASE / 'runtime' / name).open('rb') as stream:
+                        if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+                            state = 'toolkit-version-differs'
+                            break
+                print(f"{path.name}\t{state}\t{manifest.get('application_count', '-')}")
+            else:
+                marker = path / 'OWNER'
+                if not marker.is_file() or marker.read_text() != 'arch-m2m-native-instance-v1\n':
+                    continue
+                state, count = 'not-activated', '-'
+                if (path / 'owner.json').is_file():
+                    owner = json.loads((path / 'owner.json').read_text())
+                    state = 'previous-boot' if owner['boot_id'] != boot else 'stopped'
+                    if owner['boot_id'] == boot:
+                        proc = Path('/proc') / str(owner['server_host_pid'])
+                        if proc.exists():
+                            fields = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
+                            if (fields[19] == str(owner['server_start_ticks_host']) and
+                                    os.readlink(proc / 'ns/pid') == owner['pid_namespace']):
+                                group = Path(owner['app_cgroup_host_path'])
+                                count = len((group / 'cgroup.procs').read_text().split())
+                                state = 'frozen' if 'frozen 1' in (group / 'cgroup.events').read_text() else 'running'
+                print(f"{path.name}\t{state}\t{count}\t{'*' if default == path.name else ''}")
+        except (OSError, ValueError, KeyError, IndexError):
+            print(path.name + '\tunavailable-metadata\t-')
+
+
+def instance_name(value):
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,45}', value):
+        raise argparse.ArgumentTypeError('Invalid instance name')
+    return value
+
+
+def main():
+    parser = argparse.ArgumentParser(prog='arch-m2m native', description='Access, checkpoint and restore native Arch tmux.',
+                                     epilog='INSTANCE is a running process tree; CHECKPOINT is its saved state. '
+                                            'After reboot: restore CHECKPOINT --name NEW_INSTANCE --use.')
+    parser.add_argument('--instance', type=instance_name,
+                        help='Choose an instance instead of the saved default')
+    actions = parser.add_subparsers(dest='action', required=True)
+    actions.add_parser('ls', help='List every session in the selected instance')
+    actions.add_parser('status', help='Check the current owned process tree')
+    actions.add_parser('checkpoints', help='List saved checkpoint names (then run verify)')
+    actions.add_parser('instances', help='List instances, including stopped/previous-boot records')
+    save = actions.add_parser('save', help='Checkpoint selected instance; detach clients first')
+    save.add_argument('checkpoint', type=instance_name)
+    verify = actions.add_parser('verify', help='Verify a saved checkpoint and its runtime dependencies')
+    verify.add_argument('checkpoint', type=instance_name)
+    restore = actions.add_parser('restore', help='Restore a checkpoint into a NEW instance')
+    restore.add_argument('checkpoint', type=instance_name)
+    restore.add_argument('--name', required=True, type=instance_name, help='New instance name, not a path')
+    restore.add_argument('--use', action='store_true', help='Select this instance after successful restoration')
+    attach = actions.add_parser('attach', help='Attach using the private terminal bridge')
+    attach.add_argument('session', nargs='?')
+    attach.add_argument('--read-only', action='store_true')
+    attach.add_argument('--ignore-size', action='store_true')
+    command = actions.add_parser('cli', help='Run a native tmux command after --')
+    command.add_argument('arguments', nargs=argparse.REMAINDER)
+    select = actions.add_parser('use', help='Select an already running instance as default')
+    select.add_argument('name', type=instance_name)
+    args = parser.parse_args()
+
+    if os.geteuid() != 0:
+        parser.error('Run this recovery frontend as root')
+    if BASE.is_symlink() or (BASE / 'OWNER').read_text() != 'arch-m2m-native-runtime-v1\n':
+        parser.error('Native Arch runtime ownership marker differs')
+    if args.action in ['checkpoints', 'instances', 'verify', 'restore']:
+        if args.instance is not None:
+            parser.error('--instance is for accessing/saving an existing instance; restore uses --name')
+        if args.action in ['checkpoints', 'instances']:
+            catalogs(args.action)
+            return
+        checkpoint = str(BASE / 'checkpoints' / args.checkpoint)
+        command = controller(args.action, '--checkpoint', checkpoint)
+        if args.action == 'verify':
+            os.execv(command[0], command)
+        subprocess.run(command + ['--name', args.name], check=True)
+        if not args.use:
+            print('Select with: arch-m2m native use ' + args.name)
+            return
+        args.action = 'use'
+    if args.action == 'use':
+        if args.instance is not None:
+            parser.error('use NAME cannot be combined with --instance')
+        name = args.name
+    elif args.instance is not None:
+        name = args.instance
+    else:
+        if not DEFAULT.exists():
+            parser.error('Select an instance with --instance NAME or use NAME')
+        metadata = DEFAULT.lstat()
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o077:
+            parser.error('Default-instance metadata must be a private root file')
+        selected = json.loads(DEFAULT.read_text())
+        if selected['schema'] != 'arch-m2m-default-instance-v1':
+            parser.error('Default-instance schema differs')
+        name = instance_name(selected['instance'])
+
+    owner = BASE / 'instances' / name / 'owner.json'
+    client = ['/usr/bin/python3', '-I', str(BASE / 'runtime/native_client.py'),
+              '--owner', str(owner)]
+    if args.action == 'use':
+        # The native client checks boot, pidfds, start times, namespace, root,
+        # executable hashes and supervisor identity without issuing tmux input.
+        subprocess.run(client + ['check'], check=True, stdout=subprocess.PIPE)
+        activated = json.loads((owner.parent / 'activation-report.json').read_text())
+        if activated.get('status') != 'HOST_ARCH_RESTORED_RUNNING':
+            parser.error('Instance has not passed restore activation checks')
+        record = json.loads(owner.read_text())
+        if 'frozen 0' not in (Path(record['app_cgroup_host_path']) / 'cgroup.events').read_text():
+            parser.error('Instance is frozen; finish or diagnose its restore operation first')
+        fd, temporary = tempfile.mkstemp(prefix='.default-instance-', dir=BASE)
+        try:
+            with os.fdopen(fd, 'w') as stream:
+                json.dump({'schema': 'arch-m2m-default-instance-v1',
+                           'instance': name}, stream)
+                stream.write('\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, DEFAULT)
+            directory = os.open(BASE, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+        print('Default native Arch tmux instance: ' + name)
+        return
+    if args.action == 'status':
+        command = controller('status', name)
+    elif args.action == 'save':
+        command = controller('save', name, '--checkpoint-name', args.checkpoint)
+    elif args.action == 'ls':
+        command = client + ['cli', '--', 'list-sessions']
+    elif args.action == 'attach':
+        command = client + ['attach']
+        if args.session is not None:
+            command += ['--session', args.session]
+        for flag in ['read_only', 'ignore_size']:
+            if getattr(args, flag):
+                command.append('--' + flag.replace('_', '-'))
+    else:
+        arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
+        if not arguments:
+            parser.error('cli requires a tmux command after --')
+        command = client + ['cli', '--', *arguments]
+    os.execv(command[0], command)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        print('arch-m2m: ' + str(error), file=sys.stderr)
+        raise SystemExit(2)

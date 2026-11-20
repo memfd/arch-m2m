@@ -1,0 +1,11 @@
+--- a/criu/tty.c
++++ b/criu/tty.c
+@@ -588,7 +588,7 @@
+ 
+ static int __pty_open_ptmx_index(int index, int flags, int (*cb)(void *arg, int flags), void *arg, char *path)
+ {
+-	int fds[32], i, ret = -1, cur_idx;
++	int fds[64], i, ret = -1, cur_idx;
+ 
+ 	memset(fds, 0xff, sizeof(fds));
+ 

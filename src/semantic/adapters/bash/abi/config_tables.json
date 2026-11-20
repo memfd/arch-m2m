@@ -1,0 +1,153 @@
+{
+  "bash": {
+    "o_options": {
+      "entry_size": 40,
+      "fields": [
+        {
+          "code": 1,
+          "name": "name",
+          "offset": 0,
+          "size": 8,
+          "type": "char *"
+        },
+        {
+          "code": 8,
+          "name": "letter",
+          "offset": 8,
+          "size": 4,
+          "type": "int"
+        },
+        {
+          "code": 1,
+          "name": "variable",
+          "offset": 16,
+          "size": 8,
+          "type": "int *"
+        },
+        {
+          "code": 1,
+          "name": "set_func",
+          "offset": 24,
+          "size": 8,
+          "type": "setopt_set_func_t *"
+        },
+        {
+          "code": 1,
+          "name": "get_func",
+          "offset": 32,
+          "size": 8,
+          "type": "setopt_get_func_t *"
+        }
+      ],
+      "rva": 1175680,
+      "size": 1120
+    },
+    "shell_flags": {
+      "entry_size": 16,
+      "fields": [
+        {
+          "code": 8,
+          "name": "name",
+          "offset": 0,
+          "size": 1,
+          "type": "char"
+        },
+        {
+          "code": 1,
+          "name": "value",
+          "offset": 8,
+          "size": 8,
+          "type": "int *"
+        }
+      ],
+      "rva": 1175328,
+      "size": 352
+    },
+    "shopt_vars": {
+      "entry_size": 24,
+      "fields": [
+        {
+          "code": 1,
+          "name": "name",
+          "offset": 0,
+          "size": 8,
+          "type": "char *"
+        },
+        {
+          "code": 1,
+          "name": "value",
+          "offset": 8,
+          "size": 8,
+          "type": "int *"
+        },
+        {
+          "code": 1,
+          "name": "set_func",
+          "offset": 16,
+          "size": 8,
+          "type": "shopt_set_func_t *"
+        }
+      ],
+      "rva": 1177376,
+      "size": 1440
+    }
+  },
+  "readline": {
+    "boolean_varlist": {
+      "entry_size": 24,
+      "fields": [
+        {
+          "code": 1,
+          "name": "name",
+          "offset": 0,
+          "size": 8,
+          "type": "const char * const"
+        },
+        {
+          "code": 1,
+          "name": "value",
+          "offset": 8,
+          "size": 8,
+          "type": "int *"
+        },
+        {
+          "code": 8,
+          "name": "flags",
+          "offset": 16,
+          "size": 4,
+          "type": "int"
+        }
+      ],
+      "rva": 340288,
+      "size": 888
+    },
+    "string_varlist": {
+      "entry_size": 24,
+      "fields": [
+        {
+          "code": 1,
+          "name": "name",
+          "offset": 0,
+          "size": 8,
+          "type": "const char * const"
+        },
+        {
+          "code": 8,
+          "name": "flags",
+          "offset": 8,
+          "size": 4,
+          "type": "int"
+        },
+        {
+          "code": 1,
+          "name": "set_func",
+          "offset": 16,
+          "size": 8,
+          "type": "_rl_sv_func_t *"
+        }
+      ],
+      "rva": 337088,
+      "size": 384
+    }
+  }
+}

@@ -1,0 +1,21 @@
+digraph pane_terminal {
+    graph [bgcolor="#ffffff", pad=0.25, nodesep=0.42, ranksep=0.53, rankdir=TB, splines=polyline];
+    node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=16, margin="0.23,0.14", color="#36546a", fillcolor="#edf4f8", fontcolor="#112c3c", penwidth=1.5];
+    edge [fontname="DejaVu Sans", fontsize=13, fontcolor="#203b4b", color="#36546a", penwidth=1.5, arrowsize=0.8];
+
+    server [label="tmux\nserver"];
+    grid [label="tmux\ngrid + scrollback"];
+    master [label="PTY master", fillcolor="#e0f2ea"];
+    slave [label="/dev/pts/N\nPTY slave", fillcolor="#e0f2ea"];
+    bash [label="Bash\nSID = S, PGID = S"];
+    nano [label="nano\nSID = S, PGID = J"];
+    {rank=same; grid; server}
+    {rank=same; master; slave}
+    {rank=same; bash; nano}
+
+    server -> grid [label="  output", constraint=false];
+    server -> master [dir=both, label=" read / write"];
+    master -> slave [dir=both, label="  termios  "];
+    slave -> nano [dir=both, label=" fd 0, 1, 2\n foreground: J"];
+    bash -> nano [label=" fork / wait", style=dashed];
+}

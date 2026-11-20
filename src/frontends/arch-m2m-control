@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 -I /srv/arch-m2m/native/runtime/host_control.py "$@"

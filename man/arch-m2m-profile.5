@@ -1,0 +1,101 @@
+.\" SPDX-License-Identifier: MIT
+.TH ARCH-M2M-PROFILE 5 "2026-11-20" "arch-m2m 0.3.0" "File Formats"
+.SH NAME
+arch-m2m-profile \- shipped environment and ABI compatibility profile
+.SH DESCRIPTION
+The package profile describes the environment qualified for the bundled
+control source templates. It is not a checkpoint, a user session inventory,
+or a general configuration mechanism for admitting new ABIs.
+The original CRIU backend ships one fixed JSON profile. There is no supported command-line
+profile selector or automatic profile generator.
+.PP
+Runtime code also contains validated ABI offsets and hash guards. Editing
+this JSON alone cannot make another binary, CPU, program version or seed
+checkpoint supported. A new profile requires code review and appropriate
+functional tests; do not rewrite a checkpoint manifest to bypass its guards.
+.SH FORMAT
+The top-level value is a JSON object with these fields:
+.TP
+.B schema
+Integer schema revision. The shipped revision is 1.
+.TP
+.B name
+Profile identifier. The shipped profile is arch-x86_64-20261116.
+.TP
+.B architecture
+Required userspace architecture, currently x86_64.
+.TP
+.B state_root
+Fixed operational path, currently /srv/arch-m2m/native. This value is not
+a supported relocation switch for the existing runtime sources.
+.TP
+.B backend
+Implemented checkpoint mechanism, currently criu.
+.TP
+.B hardware_independent
+Boolean capability declaration. It is false for this backend; changing it
+to true does not provide a portable semantic format.
+.TP
+.B tested_cpu_family
+Informational description of the qualified CPU family. It does not replace
+CRIU's checkpoint-specific CPU/FPU/instruction checks.
+.TP
+.B criu_commit
+Pinned upstream source commit used by the qualified CRIU variant.
+.TP
+.B criu_binary_sha256
+Expected SHA-256 of the CRIU executable. A rebuild must match the approved
+artifact or undergo a separate qualification process.
+.TP
+.B required_criu_patches
+List of required changes, currently fds64 and early-ctty. This field does
+not cause patches to be applied or source to be compiled during initialization.
+.TP
+.B elf_files
+Object keyed by absolute installed ELF paths. Each entry records
+.BR sha256 ,
+.B package
+and
+.BR version .
+The hash identifies required file bytes; package and version provide
+provenance and operator context.
+.TP
+.B requires_validated_seed_checkpoint
+Boolean declaration that the first restore needs a separately supplied
+verified seed. It is true for the original CRIU backend. The package has no arbitrary-PID
+adoption or seed creation command.
+.SH SEMANTIC ABI PROFILES
+The separate native-semantic-v1 backend uses registered layouts and code facts
+under /usr/lib/arch-m2m/semantic/adapters. It does not change this CRIU
+profile or its hardware_independent field. A semantic bundle contains typed
+application data and a complete resources graph with logical object identities.
+Exact source and target ELF checks still apply. See
+.BR arch-m2m (8).
+.SH RELATED MANIFESTS
+.I runtime-sources.sha256.json
+records the profile identifier and SHA-256 values of the twelve packaged
+runtime source/layout files. These templates are copied during fresh init.
+.PP
+.I runtime-manifest.json
+belongs to the separately supplied approved CRIU runtime directory. It records
+the executable, interpreter and library closure. It is distinct from this
+package environment profile.
+.PP
+Each checkpoint has its own
+.IR manifest.private.json ,
+.IR validation-gate.json ,
+image/file inventories and, for current snapshots, captured toolkit files.
+Checkpoint manifests can reference parent evidence that must remain available.
+They contain private runtime data and must not be committed to the source
+repository or uploaded as public CI artifacts.
+.SH FILES
+.TP
+.I /usr/lib/arch-m2m/profiles/arch-x86_64-20261116.json
+Shipped environment profile.
+.TP
+.I /usr/lib/arch-m2m/profiles/runtime-sources.sha256.json
+Qualified control-template source hashes.
+.SH SEE ALSO
+.BR arch-m2m-native (8),
+.BR arch-m2m (7),
+.BR criu (8)
