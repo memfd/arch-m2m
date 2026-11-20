@@ -19,7 +19,7 @@ def fixture():
                 'sid': pid, 'pgid': pid, 'foreground_pgid': pid if tty else -1, 'pty': tty,
                 'cwd': blob(b'/root'), 'argv': [blob(role.encode())], 'startup_environment': [],
                 'exe_sha256': next(value[1] for value in resources.ROLES.values() if value[0] == role),
-                'umask': 0o22, 'rlimits': {str(i): [-1, -1] for i in range(16)},
+                'umask': 0o22, 'seccomp_mode': 0, 'rlimits': {str(i): [-1, -1] for i in range(16)},
                 'nice': 0, 'scheduler': 0, 'scheduler_priority': 0, 'oom_score_adj': 0,
                 'signal_masks': {name: '0000000000000000' for name in ['SigBlk', 'SigIgn', 'SigCgt']},
                 'capabilities': {'CapInh': '0000000000000000', 'CapPrm': caps, 'CapEff': caps,
@@ -32,7 +32,7 @@ def fixture():
                                   'pty': 'pty:0'}] if role == 'tmux' else
                                 [{'kind': 'pty-slave', 'access': 2, 'nonblocking': False, 'cloexec': n == 255,
                                   'descriptor': n, 'pty': tty} for n in [0, 1, 2, 255]])}
-    return {'schema': 1, 'root': 'process:101',
+    return {'schema': 2, 'root': 'process:101',
             'processes': [node(101, 'tmux', None, None), node(201, 'bash', 'process:101', 'pty:0')],
             'ptys': [{'id': 'pty:0', 'index': 0, 'geometry': {'rows': 24, 'cols': 80, 'xpixel': 0, 'ypixel': 0},
                       'termios': {'flags': [0, 0, 0, 0], 'line': 0, 'cc': blob(bytes(19))},
@@ -44,6 +44,52 @@ class ResourceValidation(unittest.TestCase):
     def test_valid_generated_resource_plan(self):
         graph = fixture()
         self.assertEqual(resources.validate_graph(graph), graph)
+
+    def test_only_kernel_reported_disabled_seccomp_is_admitted(self):
+        for record in ({'Seccomp': '1'}, {'Seccomp': '2', 'NoNewPrivs': '0'},
+                       {'Seccomp': '0', 'Seccomp_filters': '1'}, {}):
+            with self.subTest(record=record), self.assertRaisesRegex(InvalidState, 'seccomp'):
+                resources.seccomp_mode(record)
+        self.assertEqual(resources.seccomp_mode({'Seccomp': '0'}), 0)
+        self.assertEqual(resources.seccomp_mode({'Seccomp': '0', 'Seccomp_filters': '0'}), 0)
+
+    def test_frozen_capture_refuses_filtered_source_without_reading_application_memory(self):
+        guard = types.SimpleNamespace(assert_quiescent=mock.Mock())
+        with mock.patch.object(resources, 'stat', return_value={}), \
+             mock.patch.object(resources, 'fields', return_value={'Seccomp': '2', 'NoNewPrivs': '0'}), \
+             mock.patch.object(resources, 'descriptor_profile') as read_descriptors:
+            with self.assertRaisesRegex(InvalidState, 'seccomp'):
+                resources.capture_process(123, {123: guard})
+            guard.assert_quiescent.assert_called_once()
+            read_descriptors.assert_not_called()
+
+    def test_resource_policy_required_for_restore_but_legacy_graph_can_be_inspected(self):
+        graph = fixture()
+        for node in graph['processes']:
+            del node['seccomp_mode']
+        graph['schema'] = 1
+        self.assertIs(resources.validate_graph(graph, allow_unattested=True), graph)
+        with self.assertRaisesRegex(InvalidState, 'lacks source seccomp evidence'):
+            resources.validate_graph(graph)
+        graph['schema'] = 2
+        with self.assertRaisesRegex(InvalidState, 'incomplete'):
+            resources.validate_graph(graph, allow_unattested=True)
+        for invalid in (1, 2, False, None):
+            graph = fixture()
+            graph['processes'][0]['seccomp_mode'] = invalid
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(InvalidState, 'seccomp'):
+                resources.validate_graph(graph)
+
+    def test_filtered_target_refused_before_any_resource_write(self):
+        graph = fixture()
+        guards = {node['virtual_pid']: types.SimpleNamespace(pid=node['virtual_pid'],
+                  exe_sha256=node['exe_sha256'], assert_unpublished_target=mock.Mock())
+                  for node in graph['processes']}
+        with mock.patch.object(resources, 'fields', side_effect=[{'Seccomp': '0'}, {'Seccomp': '2'}]), \
+             mock.patch.object(resources.resource, 'prlimit') as limits:
+            with self.assertRaisesRegex(InvalidState, 'seccomp'):
+                resources.apply_kernel_resources(graph, guards)
+            limits.assert_not_called()
 
     def test_unknown_resource_field_refused(self):
         graph = fixture();graph['processes'][0]['source_registers'] = {'rip': 1234}

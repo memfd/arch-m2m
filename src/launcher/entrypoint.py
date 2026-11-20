@@ -44,6 +44,16 @@ def native(argv, library, metadata):
         path = library / 'frontends/arch-m2m'
     else:
         path = bootstrap.frontend()
+        # An operator may install the new package while the selected tmux
+        # still uses a previously initialized state directory. Keep ordinary
+        # terminal access, but never claim new save/verification guarantees
+        # by dispatching checkpoint commands into an older controller.
+        options = argparse.ArgumentParser(add_help=False)
+        options.add_argument('--instance')
+        options.add_argument('operation', nargs='?')
+        action, _ = options.parse_known_args(argv)
+        if action.operation in {'save', 'verify', 'restore'}:
+            bootstrap.require_current_toolkit(metadata)
     os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', str(path), *argv])
 
 

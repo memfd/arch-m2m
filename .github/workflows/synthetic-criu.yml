@@ -26,17 +26,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Require the disposable host marker before any privileged install
-        run: |
-          test -f /etc/arch-m2m-ci-disposable.json
-          test ! -e /srv/arch-m2m/native
-          test -f /var/lib/arch-m2m-ci/fixture/fixture.json
+      - name: Check root-owned fixture provenance before installation
+        run: sudo -n /usr/bin/python3 -I tests/integration/run_synthetic_roundtrip.py --fixture /var/lib/arch-m2m-ci/fixture/fixture.json --confirm-disposable --check-only
       - name: Validate checked-out source before installation
         run: |
           python3 scripts/check_repository.py
           make check
-      - name: Check root-owned fixture provenance before installation
-        run: sudo -n /usr/bin/python3 -I tests/integration/run_synthetic_roundtrip.py --fixture /var/lib/arch-m2m-ci/fixture/fixture.json --confirm-disposable --check-only
       - name: Install on this disposable VM only
         run: sudo -n make install PREFIX=/usr
       - name: Actual checkpoint, restore and synthetic state continuation

@@ -1,0 +1,4 @@
+# PyYAML manylinux x86-64 wheels for the hosted CPython 3.11 / 3.14 matrix.
+PyYAML==6.0.3 \
+    --hash=sha256:b8bb0864c5a28024fac8a632c443c87c5aa6f215c0b126c449ae1a150412f31d \
+    --hash=sha256:c458b6d084f9b935061bc36216e8a69a7e293a2f1e68bf956dcd9e6cbcd143f5

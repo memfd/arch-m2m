@@ -3,6 +3,8 @@
 """Generate local makepkg metadata or an AUR submission with real release URLs."""
 import argparse
 import hashlib
+import io
+import sys
 import json
 from pathlib import Path
 import re
@@ -12,6 +14,10 @@ import tarfile
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from check_repository import check_tree
+from source_policy import release_tree
+
 PACKAGE = 'arch-m2m'
 DESCRIPTION = 'Migrate tmux, Bash and nano process state between x86-64 Arch systems'
 LICENSES = ['MIT', 'GPL-2.0-only', 'ISC']
@@ -42,17 +48,28 @@ def generate(archive, output_dir, *, local=False, source_url=None, project_url=N
     archive = archive.resolve(strict=True)
     if archive.name != expected or not archive.is_file():
         raise ValueError('Expected source archive named ' + expected)
-    with archive.open('rb') as stream:
-        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-    with tarfile.open(archive, 'r:gz') as source:
-        expected_prefix = f'{PACKAGE}-{version}/'
-        for member in source.getmembers():
-            if not (member.name == expected_prefix[:-1] or member.name.startswith(expected_prefix)):
-                raise ValueError('Unexpected source archive root')
-            if Path(member.name).is_absolute() or '..' in Path(member.name).parts or member.issym() or member.islnk():
-                raise ValueError('Unsafe source archive member')
-        if source.extractfile(expected_prefix + 'VERSION').read().decode().strip() != version:
-            raise ValueError('Source archive version differs')
+    tree = release_tree(ROOT)
+    check_tree(tree)
+    data = archive.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as source:
+        prefix = f'{PACKAGE}-{version}/'
+        seen = set()
+        for member in source:
+            if member.name == prefix[:-1] and member.isdir():
+                continue
+            if not member.name.startswith(prefix) or not member.isfile():
+                raise ValueError('Unsafe source archive member: ' + member.name)
+            name = member.name[len(prefix):]
+            if name not in tree or name in seen:
+                raise ValueError('Unsafe source archive member or membership mismatch: ' + member.name)
+            expected_bytes, mode = tree[name]
+            if (member.mode != mode or member.size != len(expected_bytes)
+                    or source.extractfile(member).read() != expected_bytes):
+                raise ValueError('Source archive differs from reviewed file: ' + name)
+            seen.add(name)
+        if seen != set(tree):
+            raise ValueError('Incomplete source archive membership')
     if local:
         if source_url or project_url or maintainer:
             raise ValueError('--local cannot be combined with release metadata')
@@ -85,6 +102,7 @@ def generate(archive, output_dir, *, local=False, source_url=None, project_url=N
         srcinfo.append('\turl = ' + public_url)
     srcinfo += ['\tarch = x86_64']
     srcinfo += ['\tlicense = ' + name for name in LICENSES]
+    srcinfo += ['\tcheckdepends = python-yaml']
     srcinfo += ['\tdepends = ' + name for name in DEPENDS]
     srcinfo += ['\toptdepends = ' + name for name in OPTDEPENDS]
     srcinfo += ['\tsource = ' + source, '\tsha256sums = ' + digest, '', 'pkgname = ' + PACKAGE]
@@ -93,7 +111,7 @@ def generate(archive, output_dir, *, local=False, source_url=None, project_url=N
     if local:
         target = output_dir / expected
         if target.resolve() != archive:
-            shutil.copyfile(archive, target)
+            target.write_bytes(data)
         (output_dir / 'LOCAL_BUILD_ONLY').write_text(
             'This directory is for local makepkg/CI only. Do not upload its source archive to AUR.\n'
             'Use aur-release with actual release and project URLs before preparing an AUR submission.\n')

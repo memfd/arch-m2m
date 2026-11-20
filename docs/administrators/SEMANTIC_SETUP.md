@@ -8,7 +8,7 @@ Use this procedure to move an owned tmux tree to another Arch Linux x86-64 syste
 
 Both systems need the registered tmux 3.8, Bash 5.3.20, Readline 8.3.6 and nano 9.3 builds and their matching libraries. The tool checks the actual ELF contents. A matching package version string alone cannot establish compatibility. Use the installed profiles and `arch-m2m adapters` to identify the supported builds.
 
-Provide Python, systemd in the initial host environment, cgroup v2 with freezer support, and Linux PID, mount and time namespaces. Install GCC to build the helpers locally, or supply a trusted helper directory with `--helpers-dir` on `new` or `restore`. It must be a private root-owned directory with mode 0700, the expected helpers and their manifest. On the destination, install GDB and util-linux tools including `nsenter`. Keep `dirname` from coreutils in the controller's `PATH`.
+Provide Python, systemd in the initial host environment, a delegated cgroup v2 subtree with freezer support and writable `cgroup.kill` (Linux 5.14 or later), and Linux PID, mount and time namespaces. Install GCC to build the helpers locally, or supply a trusted helper directory with `--helpers-dir` on `new` or `restore`. It must be a private root-owned directory with mode 0700, the expected helpers and their manifest. On the destination, install GDB and util-linux tools including `nsenter`. Keep `dirname` from coreutils in the controller's `PATH`.
 
 ## Create and capture the source
 
@@ -29,6 +29,8 @@ arch-m2m capture --owner "$owner" --output "$bundle"
 arch-m2m verify "$bundle"
 arch-m2m inspect "$bundle"
 ```
+
+Capture uses a private temporary directory beside the destination. Choose a new name under a protected path: its ancestors must be owned by root (or the invoking user); if writable by others, they need the sticky bit. Each data file and directory is synced, the copied bundle is verified and then published atomically without replacing any existing name. If syncing the parent fails after publication, the diagnostic identifies the complete bundle and reports that crash durability was not confirmed.
 
 Capture requires an unused output path. The controller briefly freezes the source application group and releases it when capture finishes, including after a validation error. Copy the entire completed bundle to the destination, including its manifest and compressed grid sections. The restore example assumes the bundle was copied to `/root/work-bundle` there.
 

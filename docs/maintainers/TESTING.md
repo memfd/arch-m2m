@@ -6,6 +6,8 @@
 
 Run the following from the repository root. Install a C compiler, libc and zlib headers for native helper tests, and mandoc for the man pages.
 
+The workflow parser for source checks, packaging and tests is PyYAML (Arch package `python-yaml`). The utility itself uses the Python standard library.
+
 ```sh
 python3 scripts/check_repository.py
 make check
@@ -15,6 +17,8 @@ make dist
 make aur-local
 mandoc -T lint -W warning man/*.5 man/*.7 man/*.8
 ```
+
+The standalone PTY test opens `/dev/pts/ptmx` directly. If that node is inaccessible to your user, see the PTY step in `.github/workflows/ci.yml`. It creates a separate devpts mount with `ptmxmode=0666` in a private mount namespace, then runs the test as the original user with the selected Python interpreter.
 
 The Python suite uses temporary files and synthetic process graphs. `make check-semantic` selects the semantic tests. The PTY selftest exercises real byte forwarding, terminal geometry and peer checks on a private terminal. The repository check looks for invalid source syntax, mismatched runtime pins and common private payloads. Review the changes as well before distributing a release.
 
@@ -45,6 +49,12 @@ Provision a validated **synthetic** native seed and all its capability parents u
 ```
 
 The synthetic seed, its validation evidence and the CRIU binaries are external prerequisites. Preflight checks their metadata before installation. The harness then restores the seed, creates a pane with known history, a variable and pending input, saves and verifies a checkpoint, and restores a second instance. It compares pane captures, continues typing and checks the resulting history and variable. Discard the ephemeral runner and VM after the job. Keep images, terminal output and command history private.
+
+## Manual semantic CLI roundtrip
+
+Run `.github/workflows/semantic-roundtrip.yml` from the default branch using a fresh ephemeral Arch runner, the same protected environment, runner labels and disposable VM marker described above. Keep `/srv/arch-m2m` absent. Install the registered application builds, GDB, GCC, Python, PyYAML and the native build dependencies. Under the root-owned directory `/var/lib/arch-m2m-ci/semantic/`, provision the approved `criu-runtime/`, the exact `tmux.debug`, and a root-owned `fixture.json` containing `{"schema":1,"purpose":"arch-m2m-semantic-ci"}`. No native seed checkpoint is needed for this job.
+
+The job validates these files before installation, creates its own tmux, two Bash panes and one nano process, and runs `capture → verify → restore → capture` using the installed CLI. It compares both bundles, executes the saved pending line against the restored 1024-element array and saves the editor's pending change. A mismatch exits nonzero. Private reports stay on the disposable VM. The lower-level tree probe also writes its diagnostics before returning a failing exit status on any component mismatch.
 
 ## Semantic integration and failure cases
 

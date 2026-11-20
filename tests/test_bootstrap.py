@@ -1,6 +1,8 @@
 """Bootstrap checks use only temporary public fixtures, never recovery state."""
 import hashlib
 import json
+import shutil
+import importlib.util
 import os
 from pathlib import Path
 import sys
@@ -9,6 +11,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'src/launcher'))
 import bootstrap
 
@@ -42,7 +45,24 @@ class BootstrapTests(unittest.TestCase):
 
     def test_runtime_sources_remain_byte_identical(self):
         pins = bootstrap.verify_sources(ROOT / 'src', ROOT)
-        self.assertEqual(len(pins), 12)
+        self.assertEqual(len(pins), 13)
+
+    def test_checkpoint_commands_do_not_dispatch_to_a_stale_initialized_toolkit(self):
+        import entrypoint
+        # Preserve terminal access during an offline toolkit upgrade. A session
+        # named "save" must not be confused with the save command.
+        with mock.patch.object(bootstrap, 'frontend', return_value=Path('/unused/frontend')), \
+             mock.patch.object(bootstrap, 'require_current_toolkit',
+                               side_effect=bootstrap.BootstrapError('stale toolkit')) as guard, \
+             mock.patch.object(entrypoint.os, 'execv') as dispatch:
+            for args in (['--instance', 'x', 'save', 'backup'], ['restore', 'backup', '--name', 'y'],
+                         ['verify', 'backup'], ['--instance=x', 'save', 'backup']):
+                with self.subTest(args=args), self.assertRaisesRegex(bootstrap.BootstrapError, 'stale'):
+                    entrypoint.native(args, ROOT / 'src', ROOT)
+            dispatch.assert_not_called()
+            self.assertEqual(guard.call_count, 4)
+            entrypoint.native(['--instance', 'x', 'attach', 'save'], ROOT / 'src', ROOT)
+            dispatch.assert_called_once()
 
     def test_valid_closed_library_tree(self):
         base, profile = self.closure()
@@ -67,6 +87,72 @@ class BootstrapTests(unittest.TestCase):
         alias.symlink_to(self.file('outside'))
         with self.assertRaisesRegex(bootstrap.BootstrapError, 'alias differs'):
             bootstrap.verify_criu(base, profile)
+
+    def trusted_profile(self, root, spec):
+        path = root / 'profiles' / bootstrap.CRIU_PROFILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(spec, sort_keys=True))
+        return path
+
+    def test_live_verifier_uses_pinned_profile_from_code_location(self):
+        from runtime import runtime_file_profile as trusted
+        closure, profile = self.closure()
+        # Simulate each supported placement without using the checkout verifier
+        # as a hidden fallback for the independent initialized runtime.
+        source_tree = self.root / 'checkout'
+        library = self.root / 'installed/usr/lib/arch-m2m'
+        state = self.root / 'srv/arch-m2m/native'
+        for code_dir, metadata in ((source_tree / 'src', source_tree), (library, library), (state, state)):
+            with self.subTest(code_dir=code_dir):
+                installed = code_dir / 'runtime/runtime_file_profile.py'
+                installed.parent.mkdir(parents=True)
+                shutil.copy2(Path(trusted.__file__), installed)
+                path = self.trusted_profile(metadata, profile)
+                spec = importlib.util.spec_from_file_location('isolated_runtime_profile', installed)
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                with mock.patch.object(module, 'CRIU_PROFILE_SHA256', bootstrap.sha(path)):
+                    self.assertEqual(module.verify_pinned_criu(closure)['status'], 'PINNED_CRIU_CLOSURE_MATCH')
+                    path.write_text(path.read_text() + ' ')
+                    with self.assertRaisesRegex(module.ClosureError, 'package profile hash'):
+                        module.verify_pinned_criu(closure)
+
+    def test_semantic_live_preflight_uses_full_shipped_closure(self):
+        from semantic.native import checkpoint
+        from runtime import runtime_file_profile as trusted
+        closure, profile = self.closure()
+        state = self.root / 'semantic'
+        (state / 'runtime').mkdir(parents=True)
+        (state / 'OWNER').write_text('arch-m2m-semantic-state-v1\n')
+        runtime = state / 'runtime/criu-runtime'
+        closure.rename(runtime)
+        library = self.root / 'installed-package'
+        path = self.trusted_profile(library, profile)
+        module = library / 'runtime/runtime_file_profile.py'
+        module.parent.mkdir()
+        with mock.patch.object(checkpoint, 'HOST_BASE', state), \
+             mock.patch.object(trusted, '__file__', str(module)), \
+             mock.patch.object(trusted, 'CRIU_PROFILE_SHA256', bootstrap.sha(path)):
+            self.assertEqual(checkpoint.verify_criu(runtime), runtime)
+            link = runtime / 'lib/libtest.so.1'
+            link.unlink()
+            with self.assertRaisesRegex(checkpoint.OwnershipError, 'membership'):
+                checkpoint.verify_criu(runtime)
+            link.symlink_to('libtest.so.1.0')
+            extra = runtime / 'lib/extra.so'
+            extra.write_bytes(b'extra')
+            with self.assertRaisesRegex(checkpoint.OwnershipError, 'membership'):
+                checkpoint.verify_criu(runtime)
+            extra.unlink()
+            manifest = runtime / 'runtime-manifest.json'
+            # Even same-sized data is checked against the independent package hash.
+            original = manifest.read_bytes()
+            manifest.write_bytes(b'x' * len(original))
+            with self.assertRaisesRegex(checkpoint.OwnershipError, 'file hash differs'):
+                checkpoint.verify_criu(runtime)
+            manifest.unlink()
+            with self.assertRaisesRegex(checkpoint.OwnershipError, 'membership'):
+                checkpoint.verify_criu(runtime)
 
     def test_existing_state_is_never_changed(self):
         state = self.root / 'state'

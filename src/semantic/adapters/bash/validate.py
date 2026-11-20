@@ -93,6 +93,9 @@ def validate_state(state):
                 'Bash string capacity is invalid')
         return raw[:-1]
 
+    for reference in proc['shell_builtin_functions'].values():
+        ref(reference, 'function')
+
     byte_total = 0
     kinds = collections.Counter()
     for oid, obj in objects.items():
@@ -278,12 +281,19 @@ def validate_state(state):
         if row['disposition'] == 'command':
             command = decoded(row['command'])
             require(len(command) <= MAX_BYTES and b'\0' not in command, 'Invalid trap command bytes')
+    # Multiple history entries may share a tail. Mark completed chains so a
+    # single long undo list is checked in linear time.
+    checked_undo = set()
     for oid, obj in objects.items():
-        if obj['kind'] != 'undo':continue
-        seen = set();cursor = oid
-        while cursor:
+        if obj['kind'] != 'undo' or oid in checked_undo:
+            continue
+        seen = set()
+        cursor = oid
+        while cursor is not None and cursor not in checked_undo:
             require(cursor not in seen, 'Undo chain contains a cycle')
-            seen.add(cursor);cursor = objects[cursor]['next']
+            seen.add(cursor)
+            cursor = objects[cursor]['next']
+        checked_undo.update(seen)
     return {'status': 'BASH_SEMANTIC_STATE_VALID', 'objects': len(objects),
             'history_entries': history['length'], 'semantic_bytes': byte_total,
             'object_kinds': dict(kinds), 'source_code_executed': False}

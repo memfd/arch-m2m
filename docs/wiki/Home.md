@@ -1,6 +1,6 @@
 # How arch-m2m migrates a terminal session
 
-[Русский](Home-ru.md)
+[Русский](Home-ru.md) · [What changed in 0.5.0](Release-0-5-0.md)
 
 Imagine detaching from tmux with a half-typed command in one pane and an unsaved nano buffer in another. The visible screen belongs to tmux, the editable command line belongs to Bash and Readline, and the unsaved text belongs to nano. The kernel records which process may read input from each pane's terminal. Resuming work requires all four pieces to agree.
 

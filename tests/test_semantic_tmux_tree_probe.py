@@ -1,4 +1,10 @@
 """The final readback must compare cell payloads and consume both stream tails."""
+import contextlib
+import io
+import os
+import sys
+from types import SimpleNamespace
+from unittest import mock
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -34,6 +40,29 @@ class GridReadbackTests(unittest.TestCase):
             result = self.comparison(left, right)
             self.assertFalse(result['grid_equal'])
             self.assertEqual(result['grid_records'], 2)
+
+    def test_run_reports_comparison_before_returning_failure(self):
+        expected = {role: {'equal': True} for role in ['tmux', 'parent', 'prompt', 'nano', 'resources']}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            case = SimpleNamespace(case=root)
+            for comparison, status in ((expected, 0), ({**expected, 'nano': {'equal': False}}, 1), ({}, 1)):
+                with self.subTest(status=status), mock.patch.object(PROBE, 'BASE', root), \
+                        mock.patch.object(PROBE.os, 'readlink', return_value='/usr/bin/python3'), \
+                        mock.patch.object(PROBE, 'build_helper'), \
+                        mock.patch.object(PROBE, 'make_source', return_value=(case, root)), \
+                        mock.patch.object(PROBE, 'make_target', return_value=(case, root, {})), \
+                        mock.patch.object(PROBE, 'compare_bundles', return_value=comparison), \
+                        mock.patch.object(sys, 'argv', ['probe', 'run', '--allow-owned-lab', '--debug', 'debug']), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    previous = os.umask(0o077)
+                    try:
+                        self.assertEqual(PROBE.main(), status)
+                    finally:
+                        os.umask(previous)
+                    report = PROBE.read(root / 'latest-tree-probe.json')
+                    self.assertEqual(report['comparison'], comparison)
+                    self.assertEqual(report['status'], 'SEMANTIC_TREE_VERIFIED' if status == 0 else 'SEMANTIC_TREE_MISMATCH')
 
     def test_complete_equal_stream(self):
         rows = [{'record': 'grid', 'sx': 80}, {'record': 'row', 'cells': PROBE.blob(b'public')}]

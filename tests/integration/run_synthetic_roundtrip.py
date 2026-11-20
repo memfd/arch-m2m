@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -137,6 +136,14 @@ def stop_owned(instance):
         pin.close()
 
 
+def stage_checkpoints(fixture_root, checkpoints):
+    # Import the same copier used by the checked-out and installed native toolkit.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src/runtime'))
+    import filesystem_bundle
+    for name in checkpoints:
+        filesystem_bundle.copy(fixture_root / 'checkpoints', STATE / 'checkpoints', [name])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=Path, required=True)
@@ -150,8 +157,7 @@ def main():
         return 0
     fixture_root = fixture_path.parent
     run([CLI, 'native', 'init', '--criu-runtime', str(fixture_root / 'criu-runtime')])
-    for name in fixture['checkpoints']:
-        shutil.copytree(fixture_root / 'checkpoints' / name, STATE / 'checkpoints' / name, symlinks=True)
+    stage_checkpoints(fixture_root, fixture['checkpoints'])
     run([CLI, 'native', 'verify', fixture['seed']])
     nonce = uuid.uuid4().hex[:12]
     source, restored = 'ci-source-' + nonce, 'ci-restored-' + nonce
@@ -171,7 +177,7 @@ def main():
         token = 'STATE_' + nonce
         history_marker = 'HISTORY_' + nonce
         send(source, pane, 'HISTSIZE=1000; HISTFILE=/root/.ci-history-' + nonce +
-             '; HISTCONTROL=; HISTIGNORE=; set -o history; export CI_STATE_TOKEN=' + token)
+             '; : > "$HISTFILE"; HISTCONTROL=; HISTIGNORE=; set -o history; export CI_STATE_TOKEN=' + token)
         send(source, pane, ': ' + history_marker)
         send(source, pane, 'builtin history -w ' + history_before + '; /usr/bin/printf ready > ' + ready)
         await_file(source, ready, b'ready')

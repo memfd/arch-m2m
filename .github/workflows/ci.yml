@@ -32,12 +32,24 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install --yes --no-install-recommends gcc make libc6-dev zlib1g-dev mandoc
+      - name: Install the workflow parser for the selected Python
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r .github/workflow-check-requirements.txt
       - name: Source syntax, payload exclusions and pinned runtime bytes
         run: python scripts/check_repository.py
       - name: Unit, semantic-format and failure-path regressions
         run: make check
-      - name: Actual owned PTY relay (no namespace entry or CRIU restore)
-        run: timeout 30s python -I -B src/runtime/native_client.py selftest
+      - name: Exercise the unprivileged PTY relay on a fresh devpts mount
+        shell: bash
+        run: |
+          # The host devpts may expose its ptmx node with mode 0000.
+          # Only mount setup is privileged. Run the relay as the build user.
+          sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh -eu -c '
+            /usr/bin/mount --no-mtab -t devpts -o newinstance,ptmxmode=0666,mode=0620,nosuid,noexec devpts /dev/pts
+            exec /usr/bin/setpriv --reuid="$1" --regid="$2" --clear-groups --no-new-privs \
+              /usr/bin/env "LD_LIBRARY_PATH=$4" /usr/bin/timeout 30s \
+              "$3" -I -B src/runtime/native_client.py selftest
+          ' sh "$(id -u)" "$(id -g)" "$(command -v python)" "${LD_LIBRARY_PATH:-}"
       - name: Source release and staged installation
         run: |
           make dist
@@ -57,7 +69,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install tools and runtime package dependencies
-        run: pacman -Syu --noconfirm --needed python git tmux nano readline systemd util-linux
+        run: pacman -Syu --noconfirm --needed python python-yaml git tmux nano readline systemd util-linux
       - name: Root-only bootstrap regressions inside this disposable container
         run: make check
       - name: Prepare local recipe and isolated build account
@@ -92,3 +104,10 @@ jobs:
             exit 1
           fi
           python -c 'from pathlib import Path; assert not Path("/srv/arch-m2m/native").exists(), "CI build initialized operational state"'
+      - name: Install the built package and smoke-test the system launcher
+        shell: bash
+        run: |
+          pacman -U --noconfirm /home/package-builder/build/*.pkg.tar.zst
+          test "$(/usr/bin/arch-m2m --version)" = "arch-m2m $(cat VERSION)"
+          /usr/bin/arch-m2m adapters | python -c 'import json,sys; assert {a["role"] for a in json.load(sys.stdin)["applications"]} == {"tmux", "bash", "nano"}'
+          /usr/bin/arch-m2m native restore --help >/dev/null

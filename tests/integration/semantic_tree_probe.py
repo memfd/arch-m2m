@@ -621,12 +621,18 @@ def main():
     save(BASE / 'latest-tree-probe.json', {'source': str(source.case), 'bundle': str(bundle)})
     target, recaptured, reports = make_target(binary, bundle, args.debug)
     comparison = compare_bundles(bundle, recaptured)
-    result = {'status': 'SEMANTIC_TREE_COMPARISON_READY', 'source': str(source.case), 'target': str(target.case),
+    expected_roles = {'tmux', 'parent', 'prompt', 'nano', 'resources'}
+    passed = (set(comparison) == expected_roles and
+              all(row.get('equal') is True for row in comparison.values()))
+    result = {'status': 'SEMANTIC_TREE_VERIFIED' if passed else 'SEMANTIC_TREE_MISMATCH', 'source': str(source.case), 'target': str(target.case),
               'bundle': str(bundle), 'target_bundle': str(recaptured), 'reports': reports, 'comparison': comparison,
-              'source_and_target_kernel_virtual_ids_preserved': True, 'production_tree_touched': False,
+              'source_and_target_kernel_virtual_ids_preserved': comparison.get('resources', {}).get('equal') is True,
+              'production_tree_touched': False,
               'native_criu_qualification_claimed': False}
     save(BASE / 'latest-tree-probe.json', result)
-    print(json.dumps({'status': result['status'], 'source': result['source'], 'target': result['target'], 'comparison': comparison}))
+    print(json.dumps({'status': result['status'], 'roles_compared': len(comparison)}))
+    return 0 if passed else 1
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    raise SystemExit(main())

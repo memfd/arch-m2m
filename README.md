@@ -1,6 +1,6 @@
 # arch-m2m
 
-[Русский](README-ru.md)
+[Русский](README-ru.md) · [Changes in 0.5.0](docs/wiki/Release-0-5-0.md)
 
 arch-m2m captures a running tmux session tree on Arch Linux x86-64 and restores it on another compatible system. You can pick up a partially typed Bash command, scroll back through earlier output, or save edits that were still in nano's buffer at capture time.
 
@@ -10,6 +10,8 @@ The semantic format supports tmux 3.8, Bash 5.3.20 with Readline 8.3.6, and nano
 |---|---|---|
 | An instance created by `arch-m2m new` | `arch-m2m capture`, `verify`, `restore` | The semantic bundle, registered application builds, matching tmux debug symbols and the approved CRIU runtime |
 | A managed native instance or a verified native checkpoint | `arch-m2m native save`, `verify`, `restore` under the `native` subcommand | The native checkpoint and its required parents, matching control files, CRIU runtime and compatible CPU/kernel features |
+
+Since 0.4.0, semantic restore requires per-process seccomp evidence. You can inspect 0.3.0 semantic bundles and verify their contents, but restoration requires a new capture from the live source. For existing native checkpoints, see the [toolkit upgrade procedure](docs/administrators/ARCHITECTURE.md).
 
 ## Getting started
 

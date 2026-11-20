@@ -667,9 +667,12 @@ def selftest():
     child = os.fork()
     if child == 0:
         os.close(master)
+        # Exercise the legal ordering in which the relay writes before the
+        # child claims its terminal. The allocator already set the slave raw.
+        if not select.select([slave], [], [], 10)[0]:
+            os._exit(1)
         os.setsid()
         fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
-        tty.setraw(slave)
         header = fcntl.ioctl(slave, termios.TIOCGWINSZ, bytes(8))
         os.write(slave, header)
         count = 0

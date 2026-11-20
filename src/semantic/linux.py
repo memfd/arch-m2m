@@ -16,6 +16,7 @@ import re
 import shutil
 import stat as stat_module
 import subprocess
+import tempfile
 import sys
 import time
 import uuid
@@ -29,6 +30,7 @@ from semantic.codec import blob, unblob, dumps, require
 from semantic.errors import UnsupportedState, OwnershipError
 from semantic.memory import ProcMemory
 from semantic.ownership import ProcessGuard, CaptureFreeze
+from semantic.publication import publish_bundle
 from semantic.native.factory import Factory, build_helper, stat_pid, write_private
 from semantic.adapters import bash, nano, tmux
 from semantic.adapters.nano.boundary import certify as certify_nano
@@ -272,7 +274,7 @@ class Capture:
             self.graph['files'] = list(files.values());resources.validate_graph(self.graph)
             return self
         except BaseException:
-            self.__exit__(None, None, None)
+            self.__exit__(*sys.exc_info())
             raise
 
     @staticmethod
@@ -303,6 +305,7 @@ class Capture:
         return tmux.export_owned(guard, writer)
 
     def assert_consistent(self):
+        self.freeze_guard.assert_membership()
         for guard in self.guards.values():guard.assert_quiescent()
         current = resources.capture_graph(self.owner['root_pid'], self.guards)
         current['files'] = [self.capture_file(unblob(row['path'])) for row in self.graph['files']]
@@ -326,64 +329,115 @@ def run_worker(factory, action, **arguments):
     command = ['/usr/bin/python3', '-I', str(Path(__file__).resolve()), '_worker', action, '--case', str(factory.case)]
     for name, value in arguments.items():
         if value is not None:command += ['--' + name.replace('_', '-'), str(value)]
-    export_group = None
-    if action == 'export':
-        # Source export_owned holds runtime.lock exclusively for this entire
-        # call; unpublished target/clone readbacks are private to their restore
-        # transaction. An outer lease survives a killed/timeout exporter whose
-        # CaptureFreeze.__exit__ cannot run. Never adopt an existing freeze.
-        factory.assert_owned()
-        candidate = app_group(factory.case)
-        group_identity = ProcessGuard._identity(candidate)
-        require((candidate / 'cgroup.freeze').read_text().strip() == '0'
-                and 'frozen 0' in (candidate / 'cgroup.events').read_text(),
-                'Source is already frozen; this export cannot own or release that freeze')
-        export_group = candidate
     try:
-        result = factory.run(command, capture_output=True, text=True, timeout=900)
+        result = factory.run(command, capture_output=True, text=True, timeout=900,
+                             freeze_policy='export' if action == 'export' else None)
     except subprocess.CalledProcessError as error:
         path = factory.case / (action + '-worker-error.private.log')
         path.write_text((error.stdout or '') + (error.stderr or ''));path.chmod(0o600)
         raise UnsupportedState('Owned semantic worker failed in ' + action + '; inspect ' + str(path)) from error
-    finally:
-        if export_group is not None:
-            factory.assert_owned()
-            require(ProcessGuard._identity(export_group) == group_identity,
-                    'Cannot release an export freeze after its owned cgroup was replaced')
-            if (export_group / 'cgroup.freeze').read_text().strip() == '1':
-                freeze(export_group, 0)
     return json.loads(result.stdout)
 
 
+def trusted_metadata(path):
+    info = path.lstat()
+    require(stat_module.S_ISREG(info.st_mode) and info.st_nlink == 1 and
+            info.st_uid == 0 and stat_module.S_IMODE(info.st_mode) == 0o600,
+            'Public capture metadata must be a private root-owned file')
+    return read(path)
+
+
+def public_source_case(owner):
+    require(os.geteuid() == 0 and owner.name == 'constructor-owner.json' and
+            owner.resolve(strict=True) == owner, 'Expected canonical semantic constructor owner as root')
+    case = owner.parent
+    if case.parent == HOST_ROOT / 'instances':
+        require(re.fullmatch(r'[a-z][a-z0-9_-]{0,31}', case.name), 'Invalid semantic host instance name')
+        marker = HOST_ROOT / 'OWNER'
+        info = marker.lstat()
+        require(stat_module.S_ISREG(info.st_mode) and info.st_uid == 0 and
+                stat_module.S_IMODE(info.st_mode) == 0o600 and marker.read_text() == STATE_MARKER,
+                'Unowned semantic state root')
+    else:
+        require(case.parent == LAB_ROOT and re.fullmatch(r'case-[a-f0-9]{12}', case.name) and
+                b'/work/tools/lab_init.py' in Path('/proc/1/cmdline').read_bytes().split(b'\0'),
+                'Public capture requires a managed instance in the host or dedicated integration state root')
+    for directory in [case, *case.parents]:
+        info = directory.lstat()
+        require(stat_module.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022,
+                'Public capture requires trusted state directory ancestry')
+    require(stat_module.S_IMODE(case.stat().st_mode) == 0o700, 'Public capture needs a private case directory')
+    return case
+
+
+def published_source(owner):
+    case = public_source_case(owner)
+    recorded = trusted_metadata(owner)
+    require(recorded.get('case') == str(case) and
+            recorded.get('phase') == 'supervising', 'Public capture requires a supervising constructor')
+    instance = trusted_metadata(case / 'semantic-instance.json')
+    publication = trusted_metadata(case / 'semantic-activated.json')
+    require(instance.get('schema') == 1 and instance.get('backend') == backend.BACKEND and
+            publication.get('instance') == instance.get('name') and publication.get('owner') == str(owner) and
+            publication.get('socket') == recorded['socket'], 'Instance publication does not match its owner')
+    if case.parent == HOST_ROOT / 'instances':
+        require(instance['name'] == case.name and recorded.get('service_unit') ==
+                'arch-m2m-semantic-' + case.name + '.service', 'Published host service identity differs')
+    if publication.get('status') == 'SEMANTIC_INSTANCE_ACTIVE':
+        receipt = trusted_metadata(case / 'semantic-transaction.json')
+        require(receipt.get('schema') == 1 and receipt.get('phase') == 'active' and
+                'token' in receipt and receipt['token'] is None and receipt.get('worker_action') is None and
+                receipt.get('name') == instance.get('name') and
+                receipt.get('init_start_ticks') == recorded['init_start_ticks'] and
+                receipt.get('inner_namespaces') == recorded['inner_namespaces'] and
+                receipt.get('case') == str(case) and receipt.get('init_pid') == recorded['init_pid'] and
+                receipt.get('boot_id') == recorded['boot_id'] and
+                bool(re.fullmatch('[0-9a-f]{64}', instance.get('source_manifest_sha256', ''))) and
+                receipt.get('manifest_sha256') == instance['source_manifest_sha256'] and
+                publication.get('native_checkpoint') is not None,
+                'Restored instance has no committed activation receipt')
+    else:
+        require(publication.get('status') == 'SEMANTIC_SOURCE_INSTANCE_READY' and
+                instance.get('origin') == 'fresh-managed-source', 'Source instance has not been published')
+    factory = Factory(case)
+    require(factory.owner == recorded, 'Constructor owner changed while opening published source')
+    return factory
+
+
 def export_owned(owner_path, output):
-    owner_path = Path(owner_path).absolute()
-    require(owner_path.name == 'constructor-owner.json' and owner_path.resolve(strict=True) == owner_path,
-            'Semantic export requires a current Factory owner; v0.1 owners lack verified startup provenance')
-    factory = Factory(owner_path.parent)
+    owner = Path(owner_path).absolute()
+    case = public_source_case(owner)
     output = Path(output).absolute()
     require(output.resolve(strict=False) == output and not output.exists(), 'Output must be a new canonical directory')
-    staging = factory.case / ('export-' + uuid.uuid4().hex)
-    lock = open_runtime_lock(factory.case)
+    # Public capture never creates a lock or scratch files in an unpublished
+    # target. Internal restore readbacks call run_worker directly.
+    lock = open_runtime_lock(case, create=False)
     try:
-        try:fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise UnsupportedState('Detach the active semantic terminal client before exporting this instance') from error
-        factory.assert_owned()
-        report = run_worker(factory, 'export', output=staging)
-    finally:os.close(lock)
-    backend.verify_bundle(staging)
-    output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    shutil.copytree(staging, output)
-    verification = backend.verify_bundle(output)
-    shutil.rmtree(staging)
+        factory = published_source(owner)
+        with tempfile.TemporaryDirectory(prefix='export-', dir=case) as scratch:
+            staging = Path(scratch) / 'bundle'
+            report = run_worker(factory, 'export', output=staging)
+            # Release access to the live source while verifying/copying large archives.
+            os.close(lock)
+            lock = None
+            backend.verify_bundle(staging)
+            verification = publish_bundle(staging, output, backend.verify_bundle)
+    finally:
+        if lock is not None:
+            os.close(lock)
     return {'status': 'SEMANTIC_BUNDLE_EXPORTED', 'path': str(output), 'verification': verification,
             'source_capture': report, 'production_legacy_runtime_modified': False}
 
 
-def open_runtime_lock(case):
-    descriptor = os.open(Path(case) / 'runtime.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+def open_runtime_lock(case, *, create=True):
+    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC
+    descriptor = os.open(Path(case) / 'runtime.lock', flags | (os.O_CREAT if create else 0), 0o600)
     info = os.fstat(descriptor)
-    if not (stat_module.S_ISREG(info.st_mode) and info.st_uid == os.geteuid() and stat_module.S_IMODE(info.st_mode) == 0o600):
+    if not (stat_module.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.geteuid() and stat_module.S_IMODE(info.st_mode) == 0o600):
         os.close(descriptor)
         raise OwnershipError('Semantic runtime lock is not an owned private regular file')
     return descriptor
@@ -399,8 +453,15 @@ def load_bundle(case, path):
 def fresh_guard(case, node):
     marker = case / 'fresh' / node['id'].replace(':', '_')
     require(marker.is_file() and not marker.is_symlink(), 'Target transaction did not create this fresh marker')
-    return ProcessGuard(node['virtual_pid'], expected_exe_sha256=node['exe_sha256'], fresh_marker=marker,
-                        publication_marker=case / 'semantic-activated.json')
+    guard = ProcessGuard(node['virtual_pid'], expected_exe_sha256=node['exe_sha256'], fresh_marker=marker,
+                         publication_marker=case / 'semantic-activated.json')
+    try:
+        resources.seccomp_mode(resources.fields(guard.pid))
+        guard.assert_owned()
+        return guard
+    except BaseException:
+        guard.close()
+        raise
 
 
 def transaction_guard(case, owner, bundle, action, token):
@@ -461,7 +522,9 @@ def worker_phase(args):
     transaction_guard(case, owner, bundle, args.action, args.token)
     helpers = verify_helpers(args.helpers_dir) if args.helpers_dir else None
     nodes = bundle.nodes
-    if args.action == 'materialize':return materialize(case, bundle)
+    if args.action == 'materialize':
+        resources.seccomp_mode(resources.fields(owner['root_pid']))
+        return materialize(case, bundle)
     if args.action == 'wait-child':
         node = nodes[args.application];pid = node['virtual_pid']
         wait_for(lambda: Path(f'/proc/{pid}/exe').exists() and sha(f'/proc/{pid}/exe') == node['exe_sha256']

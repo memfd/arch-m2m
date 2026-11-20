@@ -4,6 +4,8 @@
 
 From a clean checkout, build the local recipe and compare its package metadata with the output of the Arch tools. Run `makepkg` as a regular user in a clean Arch build environment with `base-devel`. Use the repository root for the first three commands.
 
+The source policy and packaging tests require PyYAML. Install `python-yaml` with the build tools. The generated PKGBUILD declares it as a check dependency.
+
 ```sh
 make check
 make check-install
@@ -17,6 +19,8 @@ makepkg --cleanbuild --syncdeps
 `make dist` builds a source tarball from a list of allowed files. It normalizes archive order, owners and timestamps, using `SOURCE_DATE_EPOCH` or zero. The generated local recipe verifies its SHA-256. `make check-install` stages the package under a temporary `DESTDIR`.
 
 The package installs the command in `/usr/bin`, both backends and their profiles in `/usr/lib/arch-m2m`, and manuals, documentation and license notices under `/usr/share`. Initializing an instance is a separate operation. Package dependencies install the named tools. Live operations additionally require exact registered ELF builds and the approved CRIU executable with its libraries. Semantic restore uses GDB and either GCC or separately qualified prebuilt helpers. The CRIU launcher uses `dirname` from coreutils. Preserve the MIT, ISC and GPL-2.0-only notices when distributing the sources and patches.
+
+The reviewed file inventory is `SOURCE-FILES`. Keep it sorted and include it in the Git index. To add or remove source files, review and stage the changed membership together with this inventory. The release targets reject missing or extra files in the source tree, including untracked or Git-ignored local payloads outside the excluded build directories. An unpacked source release uses the same manifest without Git. Public recipe generation checks the existing archive's file membership, modes and bytes against the corresponding release checkout.
 
 ## Preparing a public recipe
 

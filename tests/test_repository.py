@@ -15,7 +15,7 @@ class RepositoryPolicy(unittest.TestCase):
     def test_repository_profile_and_payload_policy(self):
         report = repository_check.check(ROOT)
         self.assertEqual(report['status'], 'PASS')
-        self.assertEqual(report['validated_runtime_files'], 12)
+        self.assertEqual(report['validated_runtime_files'], 13)
         self.assertFalse(report['live_process_operations'])
 
     def test_private_recovery_payload_is_refused(self):

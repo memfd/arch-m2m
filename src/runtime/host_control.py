@@ -9,7 +9,7 @@ import argparse,base64,fcntl,hashlib,json,os,re,shutil,stat,subprocess,sys,tempf
 from pathlib import Path
 BASE=Path('/srv/arch-m2m/native');SCHEMA='arch-m2m-host-runtime-v1'
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import native_client,filesystem_bundle,snapshot_worker
+import native_client,filesystem_bundle,snapshot_worker,save_guard,runtime_file_profile
 CRIU_SHA=snapshot_worker.CRIU_SHA
 def sha(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -44,6 +44,23 @@ def copy_file(source,target,entry=None):
         os.chown(target,entry['uid'],entry['gid']);target.chmod(stat.S_IMODE(entry['mode']))
         if 'mtime_ns' in entry:os.utime(target,ns=(entry['mtime_ns'],entry['mtime_ns']))
         assert sha(target)==entry['sha256']
+
+def project_filesystem(filesystem, private, alias, manifest):
+    recorded = manifest['filesystem_inventory']
+    version = manifest.get('filesystem_inventory_version', 1)
+    tmp = {}
+    for name, row in recorded.items():
+        if Path(name).parts[:2] == ('fs', 'tmp'):
+            item = dict(row)
+            if 'hardlink_group' in item:
+                item['hardlink_group'] = str(Path(item['hardlink_group']).relative_to('fs'))
+            tmp[str(Path(name).relative_to('fs'))] = item
+    filesystem_bundle.copy(filesystem / 'fs', private, ['tmp'], expected=tmp, version=version)
+    nano_assets = [key for key in manifest['filesystem_asset_paths'] if Path(key).parts[0] == 'nano']
+    if nano_assets:
+        nano = {k: row for k, row in recorded.items() if Path(k).parts[0] == 'nano'}
+        filesystem_bundle.copy(filesystem, alias, nano_assets, expected=nano, version=version)
+
 
 def prepare(checkpoint,name):
     owned_base();checkpoint=Path(checkpoint).resolve(strict=True);assert checkpoint.parent==BASE/'checkpoints'
@@ -80,11 +97,8 @@ def prepare(checkpoint,name):
     ensure_dir(Path('/work'),created=created)
     alias=private/'source-alias';alias.mkdir(mode=0o700)
     filesystem=checkpoint/'filesystem';assert filesystem.is_dir()
-    shutil.copytree(filesystem/'fs/tmp',private/'tmp',symlinks=True);(private/'tmp').chmod(0o1777)
-    if (filesystem/'nano').exists():shutil.copytree(filesystem/'nano',alias/'nano',symlinks=True)
+    project_filesystem(filesystem, private, alias, manifest)
     history_paths={x['logical'] for x in manifest.get('projection_profile',{}).get('histories',[])} or {'/root/.bash_history'}
-    for logical in manifest.get('projection_profile',{}).get('absent_histfiles',[]):
-        assert not Path(logical).exists(), 'Saved absent HISTFILE now exists on host; explicit private-directory policy required'
 
     # Materialize only the saved small user files in private storage, then bind
     # them at the same logical names. Never overwrite current host file content.
@@ -178,7 +192,106 @@ def source_ctty(rows):
         members.append({k:r[k] for k in ['pid','sid','tty_nr']})
     return {'status':'SOURCE_EACH_SESSION_MEMBER_CTTY_PROVEN','members':members,'schema_lacks_per_task_tty_nr':True}
 
-def verify_checkpoint(checkpoint):
+def verify_mapped_backups(checkpoint, files):
+    """Validate the whole saved non-ELF set independently of the installed host."""
+    root = checkpoint / 'mapped-data'
+    if root.resolve(strict=True) != root or not root.is_dir():
+        raise ValueError('Invalid mapped-data directory')
+    expected = {}
+    for name, entry in files.items():
+        logical = Path(name)
+        if not logical.is_absolute() or '..' in logical.parts or name != str(logical) or entry['path'] != name:
+            raise ValueError('Invalid mapped-file path')
+        if not entry['elf']:
+            expected[root / logical.relative_to('/')] = entry
+    actual = set()
+    for directory, dirs, names in os.walk(root, followlinks=False):
+        for name in dirs:
+            if (Path(directory) / name).is_symlink():
+                raise ValueError('Symlink in saved mapped-data')
+        actual.update(Path(directory) / name for name in names)
+    if actual != set(expected):
+        raise ValueError('Saved mapped-data membership differs from checkpoint')
+    for path, entry in expected.items():
+        if path.resolve(strict=True) != path or not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError('Invalid saved mapped-data entry: ' + str(path))
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
+                    (stat.S_IMODE(info.st_mode), info.st_uid, info.st_gid, info.st_size) !=
+                    (entry['mode'], entry['uid'], entry['gid'], entry['bytes']) or
+                    hashlib.file_digest(stream, 'sha256').hexdigest() != entry['sha256']):
+                raise ValueError('Saved mapped-data content or metadata differs: ' + str(path))
+
+
+# Historical source closures are data. The reader checks their historical pins
+# separately from the currently installed toolkit and never executes them.
+PREVIOUS_TOOLKITS = {
+    '66a6525b50aac01167e109cc9dc41ac293f94d39c5e8909b795f0e753581402c',  # 0.3.0
+    'bd980c13b173cdbc2377feedb78a742635defa64e82f2cf1b7c0c3c616115140',  # 0.4.0
+}
+
+
+def verify_toolkit_revision(checkpoint, manifest, gate_status):
+    installed = read(BASE / 'initialization.json')['runtime_sources']
+    if set(installed) != set(snapshot_worker.TOOLKIT_FILES):
+        raise ValueError('Initialized native toolkit membership differs')
+    for name, digest in installed.items():
+        path = BASE / 'runtime' / name
+        if not path.is_file() or path.is_symlink() or sha(path) != digest:
+            raise ValueError('Initialized native toolkit changed: ' + name)
+    archived = manifest.get('toolkit_profile', {})
+    if 'toolkit_bundle_schema' not in manifest:
+        if archived or gate_status != 'FULL47_NATIVE_STATE_AND_ROUNDTRIP_VERIFIED':
+            raise ValueError('Only the qualified seed may omit the captured toolkit')
+        return
+    if manifest['toolkit_bundle_schema'] != 'arch-m2m-native-toolkit-v1':
+        raise ValueError('Unsupported native toolkit schema')
+    signature = hashlib.sha256(json.dumps(archived, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    if archived != installed and signature not in PREVIOUS_TOOLKITS:
+        raise ValueError('Unsupported checkpoint toolkit revision')
+    toolkit = checkpoint / 'toolkit'
+    if toolkit.is_symlink() or not toolkit.is_dir() or {p.name for p in toolkit.iterdir()} != set(archived):
+        raise ValueError('Captured toolkit membership changed')
+    for name, digest in archived.items():
+        path = toolkit / name
+        if not path.is_file() or path.is_symlink() or sha(path) != digest:
+            raise ValueError('Captured toolkit bytes changed: ' + name)
+
+
+def check_link_domains(inventory):
+    """A bind projection may preserve only links wholly contained in that tree."""
+    domains = {}
+    for name, entry in inventory.items():
+        group = entry.get('hardlink_group')
+        if group is None:
+            continue
+        parts = Path(name).parts
+        if parts[:2] == ('fs', 'tmp'):
+            domain = 'tmp'
+        elif parts[:1] == ('nano',):
+            domain = 'nano'
+        else:
+            raise ValueError('Hardlinked user files require another projection')
+        if domains.setdefault(group, domain) != domain:
+            raise ValueError('Hardlink crosses native projection roots')
+
+
+def verify_histories(manifest):
+    profile = manifest.get('projection_profile', {})
+    if profile.get('absent_histfiles'):
+        raise ValueError('Checkpoint contains a configured absent HISTFILE without a private file projection')
+    for history in profile.get('histories', []):
+        name = Path(history['logical'])
+        if not name.is_absolute() or '..' in name.parts:
+            raise ValueError('Invalid native HISTFILE path')
+        key = 'fs/' + str(name.relative_to('/'))
+        if manifest['filesystem_inventory'].get(key, {}).get('kind') != 'regular':
+            raise ValueError('Configured HISTFILE has no captured regular file')
+
+
+def verify_checkpoint(checkpoint, *, capability_parent=False):
     owned_base();checkpoint=Path(checkpoint).resolve(strict=True);assert checkpoint.parent==BASE/'checkpoints'
     manifest=read(checkpoint/'manifest.private.json');gate=read(checkpoint/'validation-gate.json')
     assert manifest['schema']=='arch-m2m-native-checkpoint-v1', 'Unexpected native checkpoint format'
@@ -191,41 +304,32 @@ def verify_checkpoint(checkpoint):
         for p in (BASE/'checkpoints').iterdir():
             if p.is_dir() and (p/'manifest.private.json').is_file() and sha(p/'manifest.private.json')==gate['capability_parent_manifest_sha256']:parents.append(p)
         assert len(parents)==1 and parents[0]!=checkpoint,'Capability parent missing or ambiguous'
-        assert sha(parents[0]/'validation-gate.json')==gate['capability_validation_gate_sha256'];verify_checkpoint(parents[0])
+        assert sha(parents[0]/'validation-gate.json')==gate['capability_validation_gate_sha256'];verify_checkpoint(parents[0], capability_parent=True)
     assert set(p.name for p in (checkpoint/'images').iterdir())==set(manifest['image_manifest'])
     for filename,entry in manifest['image_manifest'].items():
         assert '/' not in filename and filename not in ['.','..'];p=checkpoint/'images'/filename
         assert p.is_file() and not p.is_symlink() and p.stat().st_size==entry['bytes'] and sha(p)==entry['sha256']
     for relative in manifest['filesystem_asset_paths']:
         assert isinstance(relative,str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts, 'Unsafe filesystem asset path'
-    inventory=filesystem_bundle.inventory(checkpoint/'filesystem',manifest['filesystem_asset_paths'])
+    if not capability_parent:
+        # Older capability parents prove a lineage; their files are never mounted
+        # or restored when the selected descendant has its own safe projections.
+        verify_histories(manifest)
+    inventory=filesystem_bundle.inventory(checkpoint/'filesystem',manifest['filesystem_asset_paths'],
+                                          version=manifest.get('filesystem_inventory_version', 1))
+    check_link_domains(inventory)
     assert inventory==manifest['filesystem_inventory'],'Filesystem content or metadata differs from immutable checkpoint'
+    verify_mapped_backups(checkpoint, manifest['runtime_file_profile']['files'])
     for e in manifest['runtime_file_profile']['files'].values():
         path=Path(e['path']);assert path.is_file()
         assert stat.S_IMODE(path.stat().st_mode)==e['mode']
         if e['elf']:assert path.is_relative_to('/usr') and sha(path)==e['sha256'],'Installed application/DSO differs'
-        elif sha(path)!=e['sha256']:assert sha(checkpoint/'mapped-data'/str(path).lstrip('/'))==e['sha256']
     for e in gate.get('evidence_files',gate.get('evidence',[])):
         rel=e.get('path',e.get('relative_path'));assert rel is not None and not Path(rel).is_absolute() and '..' not in Path(rel).parts
         assert sha(checkpoint/rel)==e['sha256']
-    profile=manifest.get('toolkit_profile',{})
-    if 'toolkit_bundle_schema' in manifest:
-        assert manifest['toolkit_bundle_schema']=='arch-m2m-native-toolkit-v1'
-        toolkit=checkpoint/'toolkit';assert {p.name for p in toolkit.iterdir()}==set(profile),'Captured toolkit membership changed'
-        for name,digest in profile.items():
-            assert name not in ['.','..'] and '/' not in name
-            path=toolkit/name;assert path.is_file() and not path.is_symlink() and sha(path)==digest,'Captured toolkit bytes changed'
-    for name,digest in profile.items():
-        assert name not in ['.','..'] and '/' not in name and sha(BASE/'runtime'/name)==digest,'Snapshot toolkit component changed; restore the matching trusted toolkit before using this checkpoint'
+    verify_toolkit_revision(checkpoint, manifest, gate['status'])
     source_ctty(manifest['source_processes']);runtime=BASE/'criu-runtime'
-    assert sha(runtime/'bin/criu')==CRIU_SHA
-    closure=read(runtime/'runtime-manifest.json');assert closure['binary_sha256']==CRIU_SHA
-    assert sha(closure['interpreter']['path'])==closure['interpreter']['sha256']
-    for e in closure['libraries']:
-        rel=Path(e['runtime_file']);assert not rel.is_absolute() and '..' not in rel.parts
-        p=runtime/rel;assert p.is_file() and p.stat().st_size==e['bytes'] and sha(p)==e['sha256']
-    launcher='#!/bin/sh\ncriu_private_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexport LD_LIBRARY_PATH="$criu_private_root/lib"\nexec "$criu_private_root/bin/criu" "$@"\n'
-    assert (runtime/'run-criu').read_text()==launcher,'Unexpected CRIU launcher'
+    runtime_file_profile.verify_pinned_criu(runtime)
     package=run(['/usr/bin/python3','-I',str(BASE/'runtime/package_manifest.py')],input=json.dumps({'paths':[p for p,e in manifest['runtime_file_profile']['files'].items() if e['elf']]}),capture_output=True,text=True)
     assert read_json_text(package.stdout)['status']=='ALL_INSTALLED_MTREE_MATCH'
     verification_root=BASE/'verifications';verification_root.mkdir(mode=0o700,exist_ok=True)
@@ -235,9 +339,10 @@ def verify_checkpoint(checkpoint):
     return manifest
 
 def read_json_text(s):return json.loads(s)
-def enter_command(pin,args,**kwargs):
+def enter_command(pin,args,*,save_lease=None,**kwargs):
     pin._check_processes();pin.alive();fds=[pin.ns['mnt'],pin.ns['pid'],pin.rootfd]
-    return subprocess.run(['/usr/bin/nsenter','--mount=/proc/self/fd/'+str(fds[0]),'--pid=/proc/self/fd/'+str(fds[1]),'--root=/proc/self/fd/'+str(fds[2]),'--wd=/','--',*args],pass_fds=fds,check=True,**kwargs)
+    kwargs.update(save_lease.child_options(fds) if save_lease else {'pass_fds': fds})
+    return subprocess.run(['/usr/bin/nsenter','--mount=/proc/self/fd/'+str(fds[0]),'--pid=/proc/self/fd/'+str(fds[1]),'--root=/proc/self/fd/'+str(fds[2]),'--wd=/','--',*args],check=True,**kwargs)
 
 def exclusive(pin):
     lock=Path(pin.owner['operation_lock']);identity=lock.stat()
@@ -357,26 +462,51 @@ def finish_frozen_start(instance,owner):
                 freeze(group,1)
         finally:pin.close()
 
-def save(name,checkpoint_name):
-    owned_base();instance=BASE/'instances'/name_(name);pin=native_client.PinnedRuntime(instance/'owner.json');group=Path(pin.owner['app_cgroup_host_path']);froze=False
-    checkpoint=BASE/'checkpoints'/name_(checkpoint_name);checkpoint_created=False
+def save(name, checkpoint_name):
+    owned_base()
+    instance = BASE / 'instances' / name_(name)
+    checkpoint = BASE / 'checkpoints' / name_(checkpoint_name)
+    pin = native_client.PinnedRuntime(instance / 'owner.json')
     try:
         exclusive(pin)
-        clients=enter_command(pin,['/usr/bin/tmux','-N','-S',pin.owner['socket_logical'],'list-clients','-F','#{client_pid}'],capture_output=True,text=True)
-        assert not clients.stdout.strip(),'Attached native tmux clients must detach before saving'
-        assert 'frozen 0' in (group/'cgroup.events').read_text();froze=True;freeze(group,1)
-        owner=dynamic_owner(pin);checkpoint.mkdir(mode=0o700);checkpoint_created=True;op=checkpoint/'operation-owner.private.json';write(op,owner)
-        enter_command(pin,['/usr/bin/python3','-I',str(BASE/'runtime/snapshot_worker.py'),'--owner',str(op),'--checkpoint',str(checkpoint),'--report',str(checkpoint/'save-report.json')],capture_output=True)
-        result=read(checkpoint/'save-report.json');assert result['status']=='DUMPED_LEAVE_RUNNING'
-    finally:
+        created = False
+        lease = None
         try:
-            if froze:
-                assert native_client.identity(group)==pin.owner['app_cgroup_identity'];freeze(group,0)
-                cleanup={'status':'OWNED_APPLICATION_CGROUP_THAWED','checkpoint':str(checkpoint),'group_identity_verified':True,'frozen_after':0,'signal_stop_used':False}
-                write(instance/'last-save-freeze-cleanup.json',cleanup)
-                if checkpoint_created:write(checkpoint/'freeze-cleanup.json',cleanup)
-        finally:pin.close()
-    verify_checkpoint(checkpoint);print(json.dumps(result))
+            with save_guard.guarded_save(pin) as lease:
+                clients = enter_command(pin, ['/usr/bin/tmux', '-N', '-S', pin.owner['socket_logical'],
+                                       'list-clients', '-F', '#{client_pid}'],
+                                       save_lease=lease, capture_output=True, text=True, timeout=10)
+                if clients.stdout.strip():
+                    raise RuntimeError('Attached native tmux clients must detach before saving')
+                lease.freeze()
+                owner = dynamic_owner(pin)
+                checkpoint.mkdir(mode=0o700)
+                created = True
+                op = checkpoint / 'operation-owner.private.json'
+                write(op, owner)
+                report = checkpoint / 'save-report.json'
+                # The worker can finish without a parent reading its stdout.
+                log_fd = os.open(checkpoint / 'worker.private.log',
+                                 os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(log_fd, 'wb') as log:
+                    enter_command(pin, ['/usr/bin/python3', '-I', str(BASE / 'runtime/snapshot_worker.py'),
+                                        '--owner', str(op), '--checkpoint', str(checkpoint), '--report', str(report)],
+                                  save_lease=lease, stdout=log, stderr=subprocess.STDOUT, timeout=600)
+                result = read(report)
+                if result['status'] != 'DUMPED_LEAVE_RUNNING':
+                    raise RuntimeError('Native save worker did not complete')
+        finally:
+            if lease is not None and lease.released:
+                cleanup = {'status': 'OWNED_APPLICATION_CGROUP_THAWED', 'checkpoint': str(checkpoint),
+                           'group_identity_verified': True, 'frozen_after': 0, 'signal_stop_used': False}
+                write(instance / 'last-save-freeze-cleanup.json', cleanup)
+                if created:
+                    write(checkpoint / 'freeze-cleanup.json', cleanup)
+    finally:
+        pin.close()
+    verify_checkpoint(checkpoint)
+    print(json.dumps(result))
+
 
 def status(name):
     owned_base();instance=BASE/'instances'/name_(name);pin=native_client.PinnedRuntime(instance/'owner.json')

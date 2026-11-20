@@ -10,6 +10,7 @@ import time
 import re
 
 from ..errors import OwnershipError, UnsupportedState
+from .lifecycle import run_worker_tree, starting_service, unit_properties
 
 
 def need(value, message):
@@ -206,36 +207,37 @@ class Factory:
         command = [str(binary), str(case), token, str(clocks['monotonic_ns']), str(clocks['boottime_ns']),
                    str(root_pid), str(pty_slots), str(max(desired)), str(supervisor), str(socket_dir),
                    'host-private' if private_home else 'host']
-        subprocess.run(['/usr/bin/systemd-run', '--unit=' + unit.removesuffix('.service'), '--collect',
-                        '--service-type=exec', '--description=Fresh semantic tmux constructor ' + name,
+        arguments = ['--unit=' + unit.removesuffix('.service'), '--collect',
+                        '--service-type=exec',
                         '--property=Delegate=yes', '--property=RemainAfterExit=yes', '--property=KillMode=control-group',
                         '--property=TimeoutStopSec=5s', '--property=MemoryMax=' + memory_limit,
-                        '--property=CPUQuota=' + cpu_quota, *command], check=True, capture_output=True)
-        ready = case / 'ready.json'
-        deadline = time.monotonic() + 45
-        while not ready.is_file():
-            status = subprocess.run(['/usr/bin/systemctl', 'show', unit, '-p', 'ActiveState', '--value'],
-                                    capture_output=True, text=True)
-            need(status.stdout.strip() in ['active', 'activating'], 'Owned constructor failed; inspect its service journal')
-            need(time.monotonic() < deadline, 'Owned constructor readiness timed out')
-            time.sleep(.05)
-        record = json.loads(ready.read_text())
-        init = record['outer_init_pid']
-        owner = {'schema': 'semantic-native-constructor-v1', 'case': str(case), 'phase': 'constructing',
-                 'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
-                 'caller_namespaces': namespaces('self'), 'caller_root': identity('/'),
-                 'init_pid': init, 'init_start_ticks': stat_pid(init)['start_ticks'],
-                 'inner_namespaces': namespaces(init), 'binary_sha256': sha(binary),
-                 'supervisor_path': str(supervisor), 'supervisor_sha256': sha(supervisor),
-                 'root_pid': root_pid, 'root_start_ticks_inner': record['root_start_ticks'],
-                 'socket': str(socket_dir / 'server.sock'), 'desired_pids': sorted(desired),
-                 'pty_slots': pty_slots, 'source_code_or_registers_imported': False,
-                 'clock_proof': json.loads((case / 'clock-proof.json').read_text()),
-                 'service_unit': unit, 'private_home': bool(private_home)}
-        write_private(case / 'constructor-owner.json', owner)
-        factory = cls(case)
-        factory.request('READY')
-        return factory
+                        '--property=CPUQuota=' + cpu_quota, *command]
+        with starting_service(case, unit, arguments) as invocation:
+            ready = case / 'ready.json'
+            deadline = time.monotonic() + 45
+            while not ready.is_file():
+                status = subprocess.run(['/usr/bin/systemctl', 'show', unit, '-p', 'ActiveState', '--value'],
+                                        capture_output=True, text=True)
+                need(status.stdout.strip() in ['active', 'activating'], 'Owned constructor failed; inspect its service journal')
+                need(time.monotonic() < deadline, 'Owned constructor readiness timed out')
+                time.sleep(.05)
+            record = json.loads(ready.read_text())
+            init = record['outer_init_pid']
+            owner = {'schema': 'semantic-native-constructor-v1', 'case': str(case), 'phase': 'constructing',
+                     'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                     'caller_namespaces': namespaces('self'), 'caller_root': identity('/'),
+                     'init_pid': init, 'init_start_ticks': stat_pid(init)['start_ticks'],
+                     'inner_namespaces': namespaces(init), 'binary_sha256': sha(binary),
+                     'supervisor_path': str(supervisor), 'supervisor_sha256': sha(supervisor),
+                     'root_pid': root_pid, 'root_start_ticks_inner': record['root_start_ticks'],
+                     'socket': str(socket_dir / 'server.sock'), 'desired_pids': sorted(desired),
+                     'pty_slots': pty_slots, 'source_code_or_registers_imported': False,
+                     'clock_proof': json.loads((case / 'clock-proof.json').read_text()),
+                     'service_unit': unit, 'service_invocation': invocation, 'private_home': bool(private_home)}
+            write_private(case / 'constructor-owner.json', owner)
+            factory = cls(case)
+            factory.request('READY')
+            return factory
 
     def assert_owned(self):
         owner = self.owner
@@ -272,11 +274,11 @@ class Factory:
         need(result.get('ok') is True or result.get('retry') is True, 'Constructor rejected operation: ' + str(result.get('error')))
         return result
 
-    def run(self, arguments, **kwargs):
+    def run(self, arguments, *, freeze_policy=None, **kwargs):
         self.assert_owned()
         command = ['/usr/bin/nsenter', '--target', str(self.owner['init_pid']), '--mount', '--uts', '--ipc',
                    '--net', '--time', '--pid', '--root', '--wd', '--', *map(str, arguments)]
-        return subprocess.run(command, check=True, **kwargs)
+        return run_worker_tree(self, command, freeze_policy, kwargs)
 
     def arm(self, parent, child, pty):
         need(child in self.owner['desired_pids'] and child != self.owner['root_pid'], 'Child PID is outside the constructor plan')
@@ -314,6 +316,9 @@ class Factory:
         if self.owner.get('service_unit'):
             unit = self.owner['service_unit']
             need(unit == 'arch-m2m-semantic-' + self.case.name + '.service', 'Owned service name differs')
+            if 'service_invocation' in self.owner:
+                need(unit_properties(unit).get('InvocationID') == self.owner['service_invocation'],
+                     'Owned service invocation changed')
             subprocess.run(['/usr/bin/systemctl', 'stop', unit], check=True, capture_output=True, timeout=20)
             return
         if self.owner['phase'] == 'supervising':

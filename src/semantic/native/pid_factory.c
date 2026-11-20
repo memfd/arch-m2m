@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/file.h>
 #include <sys/mount.h>
 #include <sys/prctl.h>
 #include <sys/ptrace.h>
@@ -184,8 +185,11 @@ static void write_ready(void){
     for(int i=0;i<2000;i++){struct stat st;if(stat(sock,&st)==0)break;int status=0;pid_t ended=waitpid(rootpid,&status,WNOHANG);if(ended==rootpid){dprintf(logfd,"{\"event\":\"tmux_startup_exit\",\"wait_status\":%d}\n",status);check(0,"native tmux exited before socket readiness");}usleep(10000);if(i==1999)die("tmux socket timeout");}
     char exe[128];snprintf(path,sizeof(path),"/proc/%d/exe",rootpid);linktext(path,exe,sizeof(exe));check(!strcmp(exe,"/usr/bin/tmux"),"stock tmux executable");check(getsid(rootpid)==rootpid&&getpgid(rootpid)==rootpid,"tmux session identity");
     linktext("/proc/self/ns/pid",pidns,sizeof(pidns));linktext("/proc/self/ns/mnt",mntns,sizeof(mntns));
-    snprintf(path,sizeof(path),"%s/ready.json",casepath);FILE *f=fopen(path,"w");check(f!=NULL,"ready file");chmod(path,0600);
-    fprintf(f,"{\"status\":\"READY\",\"inner_init_pid\":1,\"inner_init_start_ticks\":\"%llu\",\"outer_init_pid\":%d,\"pid_namespace\":\"%s\",\"mount_namespace\":\"%s\",\"root_pid\":%d,\"root_start_ticks\":\"%llu\",\"reserved_pty_slots\":%d}\n",start_ticks(1),outer_pid,pidns,mntns,rootpid,records[0].start,pty_slots);fclose(f);
+    snprintf(path,sizeof(path),"%s/ready.pending",casepath);FILE *f=fopen(path,"wx");check(f!=NULL,"ready file");chmod(path,0600);
+    fprintf(f,"{\"status\":\"READY\",\"inner_init_pid\":1,\"inner_init_start_ticks\":\"%llu\",\"outer_init_pid\":%d,\"pid_namespace\":\"%s\",\"mount_namespace\":\"%s\",\"root_pid\":%d,\"root_start_ticks\":\"%llu\",\"reserved_pty_slots\":%d}\n",start_ticks(1),outer_pid,pidns,mntns,rootpid,records[0].start,pty_slots);
+    check(fclose(f)==0,"finish ready file");
+    char final_path[512];snprintf(final_path,sizeof final_path,"%s/ready.json",casepath);
+    if(rename(path,final_path)<0)die("publish ready file");
     /* The systemd main launcher must outlive startup. Otherwise systemd can
      * trim the still-empty apps cgroup before the tmux child joins it. */
     check(ready_write>=0&&write(ready_write,"R",1)==1,"launcher readiness notification");
@@ -290,13 +294,23 @@ int main(int argc,char **argv){
     highest_application_pid=strtol(argv[7],NULL,10);
     check(rootpid>1&&highest_application_pid>=rootpid&&pty_slots>0&&pty_slots<=64,"bounded PID/PTY configuration");
     source_mono_ns=strtoll(argv[3],NULL,10);source_boot_ns=strtoll(argv[4],NULL,10);check(source_mono_ns>0&&source_boot_ns>0,"source clocks positive");
+    /* The controller exclusively holds this file until it has validated
+     * PID1 and published its owner. The service remains responsible for the
+     * child even if systemd-run's client vanishes during that interval. */
+    int startup_fd=-1;
+    if(host_mode){
+        char startup_path[512];snprintf(startup_path,sizeof startup_path,"%s/startup.lock",casepath);
+        startup_fd=open(startup_path,O_RDONLY|O_NOFOLLOW|O_CLOEXEC);
+        if(startup_fd<0)die("open startup lease");
+        check(flock(startup_fd,LOCK_EX|LOCK_NB)<0&&errno==EWOULDBLOCK,"controller must hold startup lease");
+    }
     int nsflags=CLONE_NEWPID|CLONE_NEWNS|CLONE_NEWTIME;
     if(!host_mode)nsflags|=CLONE_NEWUTS|CLONE_NEWIPC|CLONE_NEWNET;
     if(unshare(nsflags)<0)die("private native constructor namespaces");
     setup_time_namespace();setup_app_cgroup();
     int ready_pipe[2];if(pipe2(ready_pipe,O_CLOEXEC)<0)die("launcher readiness pipe");
     pid_t child=fork();if(child<0)die("init fork");
-    if(!child){close(ready_pipe[0]);ready_write=ready_pipe[1];inner();_exit(1);}
+    if(!child){if(startup_fd>=0)close(startup_fd);close(ready_pipe[0]);ready_write=ready_pipe[1];inner();_exit(1);}
     close(ready_pipe[1]);
     struct pollfd notification={ready_pipe[0],POLLIN|POLLHUP,0};
     int available=0;long long readiness_deadline=read_clock_ns(CLOCK_MONOTONIC)+30000000000LL;
@@ -309,6 +323,14 @@ int main(int argc,char **argv){
     char ready=0;ssize_t received=-1;
     if(available>0){do{received=read(ready_pipe[0],&ready,1);}while(received<0&&errno==EINTR);}
     close(ready_pipe[0]);
+    if(startup_fd>=0&&received==1&&ready=='R'){
+        /* Eager rollback is also performed by the Python caller on error.
+         * This path covers SIGKILL before an owner could be registered. */
+        int rc;do{rc=flock(startup_fd,LOCK_EX);}while(rc<0&&errno==EINTR);
+        char committed=0;
+        if(rc<0||pread(startup_fd,&committed,1,0)!=1||committed!='R')ready=0;
+        close(startup_fd);
+    }
     if(available<=0||received!=1||ready!='R'){
         int saved=errno,status=0;
         /* This is our freshly forked PID1 only; it owns no source processes. */

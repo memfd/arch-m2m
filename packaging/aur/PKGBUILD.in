@@ -9,6 +9,7 @@ arch=('x86_64')
 @URL_LINE@
 license=('MIT' 'GPL-2.0-only' 'ISC')
 depends=('python>=3.11' 'bash' 'tmux' 'nano' 'readline' 'glibc' 'systemd' 'util-linux' 'coreutils')
+checkdepends=('python-yaml')
 optdepends=('gcc: compile native semantic constructor and adapter helpers'
             'gdb: hydrate fresh semantic targets using qualified native ABI profiles')
 source=(@SOURCE@)

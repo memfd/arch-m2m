@@ -105,9 +105,9 @@ class Transaction:
 class Provider:
     def __init__(self):
         self.events = [];self.bad_stream = False;self.bad_capture = False;self.orphan = False;self.failure = None
-        self.graph = {'schema': 1, 'root': 'process:101', 'processes': [
-            {'id': 'process:101', 'role': 'tmux', 'parent': None},
-            {'id': 'process:201', 'role': 'bash', 'parent': 'process:101'}], 'ptys': [], 'files': []}
+        self.graph = {'schema': 2, 'root': 'process:101', 'processes': [
+            {'id': 'process:101', 'role': 'tmux', 'parent': None, 'seccomp_mode': 0},
+            {'id': 'process:201', 'role': 'bash', 'parent': 'process:101', 'seccomp_mode': 0}], 'ptys': [], 'files': []}
     def capture(self):return Capture(self)
     def transaction(self, resources, manifest):
         self.events.append('transaction-created')
@@ -119,7 +119,7 @@ class SemanticBackend(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='semantic-backend-test-')
         self.addCleanup(temporary.cleanup);self.root = Path(temporary.name)
         self.registry = mock.patch.object(backend.registry, 'get_adapter', side_effect=fake_registry)
-        self.resources = mock.patch.object(backend.resources, 'validate_graph', side_effect=lambda value: value)
+        self.resources = mock.patch.object(backend.resources, 'validate_graph', side_effect=lambda value, **kwargs: value)
         self.registry.start();self.resources.start()
         self.addCleanup(self.registry.stop);self.addCleanup(self.resources.stop)
 

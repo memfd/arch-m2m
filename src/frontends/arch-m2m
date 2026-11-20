@@ -1,7 +1,6 @@
 #!/usr/bin/python3 -I
 """Connect to an owned native Arch tmux instance from the host."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -37,14 +36,14 @@ def catalogs(kind):
                 state = 'needs-verify'
                 if manifest.get('status') != 'DUMPED_LEAVE_RUNNING' or not gate.get('production_ready'):
                     state = 'not-ready'
-                for name, expected in manifest.get('toolkit_profile', {}).items():
-                    if '/' in name or name in ['.', '..']:
-                        state = 'invalid-profile'
-                        break
-                    with (BASE / 'runtime' / name).open('rb') as stream:
-                        if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
-                            state = 'toolkit-version-differs'
-                            break
+                # The verifier decides which archived toolkit revisions this
+                # reader accepts. The catalog only screens malformed metadata.
+                toolkit = manifest.get('toolkit_profile', {})
+                if not isinstance(toolkit, dict) or any(
+                        not name or Path(name).name != name or name in ('.', '..')
+                        or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
+                        for name, digest in toolkit.items()):
+                    state = 'invalid-profile'
                 print(f"{path.name}\t{state}\t{manifest.get('application_count', '-')}")
             else:
                 marker = path / 'OWNER'

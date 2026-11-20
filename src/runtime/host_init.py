@@ -8,6 +8,8 @@ small data-file mounts. It restores only the validated checkpoint in its profile
 import argparse,hashlib,json,os,re,signal,socket,stat,subprocess,sys,time,traceback
 from pathlib import Path
 BASE=Path('/srv/arch-m2m/native')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import runtime_file_profile
 def sha(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def write(path,value):
@@ -125,7 +127,8 @@ def main():
         images=Path(config['checkpoint'])/'images'
         for name,entry in config['image_manifest'].items():
             assert '/' not in name;path=images/name;assert path.stat().st_size==entry['bytes'] and sha(path)==entry['sha256']
-        runtime=Path(config['restore_criu_runtime']).resolve(strict=True);assert runtime==BASE/'criu-runtime' and (runtime/'bin/criu').is_file()
+        runtime=Path(config['restore_criu_runtime']);assert runtime==BASE/'criu-runtime'
+        runtime_file_profile.verify_pinned_criu(runtime)
         criu=runtime/'run-criu';assert sha(runtime/'bin/criu')==config['restore_criu_binary_sha256'];assert sha(criu)==config['restore_criu_launcher_sha256']
         hook=BASE/'runtime/host_restore_hook.py';assert hook.is_file() and os.access(hook,os.X_OK);hs=hook.stat();assert hs.st_uid==0 and not hs.st_mode&0o022
         # Keep the restore controller clear of source PIDs, including low-numbered roots.

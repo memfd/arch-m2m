@@ -168,6 +168,106 @@ class SemanticBash(unittest.TestCase):
         self.assertEqual(result['status'], 'BASH_USER_SEMANTICS_DIFFER')
         self.assertIn('/history/base', result['differences'])
 
+    def test_readback_compares_live_configuration_and_named_keymap_identity(self):
+        source = generated_state()
+        target = copy.deepcopy(source)
+        # All fixture maps have identical bindings. Selecting a different
+        # named map still changes where a subsequent bind operation applies.
+        selected = target['extension']['fixed_keymaps']['vi_insertion_keymap']
+        target['process']['readline']['keymaps']['_rl_keymap'] = selected
+        target['extension']['keymap_roots']['_rl_keymap'] = selected
+        self.assertEqual(compare_states(source, target)['status'], 'BASH_USER_SEMANTICS_DIFFER')
+
+        for state, separators in ((source, b' :'), (target, b' ,')):
+            ref = 'process:public/bytes:99'
+            state['process']['objects'][ref] = {'kind': 'bytes', 'storage': encoded(separators + bytes(1)),
+                                               'cstring_length': 2, 'capacity': 3}
+            state['extension']['string_roots']['rl_completer_word_break_characters'] = ref
+        target['process']['readline']['keymaps'] = copy.deepcopy(source['process']['readline']['keymaps'])
+        target['extension']['keymap_roots'] = copy.deepcopy(source['extension']['keymap_roots'])
+        result = compare_states(source, target)
+        self.assertEqual(result['status'], 'BASH_USER_SEMANTICS_DIFFER')
+        self.assertTrue(any('/configuration_strings/rl_completer_word_break_characters' in path
+                            for path in result['differences']))
+        # A callback may be installed outside the small subset of public rl_* roots.
+        target = copy.deepcopy(source)
+        symbol = next(name for name, rvas in facts()['functions']['readline'].items() if len(rvas) == 1)
+        callback = 'process:public/function:1'
+        target['process']['objects'][callback] = {'kind': 'function', 'module': 'readline',
+            'symbols': [symbol], 'target_binding': 'native-symbol'}
+        source['extension']['function_roots']['rl_completion_display_matches_hook'] = None
+        target['extension']['function_roots']['rl_completion_display_matches_hook'] = callback
+        self.assertEqual(compare_states(source, target)['status'], 'BASH_USER_SEMANTICS_DIFFER')
+
+    def test_long_native_array_and_shared_undo_through_export_import_and_comparison(self):
+        length = 2048
+        layouts = facts()['layouts']
+        data = bytearray(256 * 1024)
+        class Memory:
+            def read(self, address, size):
+                return bytes(data[address:address + size])
+        def put(address, typ, **values):
+            for field in layouts[typ]['fields']:
+                name = field['name']
+                if name in values:
+                    start = address + field['bitpos'] // 8
+                    size = field['size']
+                    data[start:start + size] = values[name].to_bytes(size, 'little', signed=values[name] < 0)
+
+        array, elements, undos, strings = 256, 4096, 96 * 1024, 200 * 1024
+        stride = layouts['ARRAY_ELEMENT']['size']
+        step = layouts['UNDO_LIST']['size']
+        data[strings:strings + 2] = b'x\0'
+        data[strings + 2:strings + 4] = b'A\0'
+        put(array, 'ARRAY', max_index=length-1, num_elements=length, head=elements,
+            lastref=elements + length * stride)
+        for i in range(length + 1):
+            put(elements + i * stride, 'ARRAY_ELEMENT', ind=i-1, value=strings if i else 0,
+                next=elements + (i+1) % (length+1) * stride, prev=elements + (i-1) % (length+1) * stride)
+        for i in range(length):
+            put(undos + i * step, 'UNDO_LIST', next=undos + (i+1) * step if i+1 < length else 0,
+                what=1, start=i, end=i+1, text=0)
+
+        reader = NativeExporter(Memory(), 'public', {'bash': 0x10000000, 'readline': 0x20000000})
+        state = generated_state()
+        objects = state['process']['objects']
+        for ref, row in objects.items():
+            reader.serial[row['kind']] = max(reader.serial[row['kind']], int(ref.rsplit(':', 1)[1]))
+        container = reader.array(array)
+        head = reader.objects[container]['fields']['head']
+        tail = reader.objects[container]['fields']['lastref']
+        self.assertEqual(reader.objects[tail]['fields']['next'], head)
+        self.assertEqual(reader.objects[head]['fields']['prev'], tail)
+        undo = reader.undo(undos)
+        suffix = reader.undo(undos + (length - 1) * step)
+        self.assertEqual(reader.serial['undo'], length)
+        name = reader.string(strings + 2)
+        objects.update(reader.objects)
+        var = 'process:public/shell_variable:1'; bucket = 'process:public/hash_bucket:1'
+        objects[var] = {'kind': 'shell_variable', 'source_type': 'SHELL_VAR', 'value_type': 'indexed_array',
+                        'fields': {'name': name, 'value': container, 'attributes': 4, 'assign_func': None,
+                                   'dynamic_value': None, 'exportstr': None, 'context': 0}}
+        objects[bucket] = {'kind': 'hash_bucket', 'value_type': 'variable', 'key': name, 'data': var,
+                           'next': None, 'times_found': 0, 'khash': bash_hash(b'A')}
+        table = objects[objects[state['process']['shell_graph']['variable_contexts']['global_variables']]['fields']['table']]
+        table.update(nentries=1, buckets=[bucket])
+        state['process']['readline']['undo'] = undo
+        entries = objects[state['process']['history']['entries']]['items']
+        objects[entries[0]]['undo'] = suffix
+        validate_state(state)
+        plan, heap = plan_import(state)
+        ids = plan['object_ids']
+        next_off = next(f['bitpos']//8 for f in layouts['ARRAY_ELEMENT']['fields'] if f['name']=='next')
+        self.assertIn([ids[tail], next_off, ids[head]], plan['relocations'])
+        self.assertTrue(heap)
+        restored = json.loads(json.dumps(state, sort_keys=True))
+        self.assertEqual(compare_states(state, restored)['status'], 'BASH_USER_SEMANTICS_EQUAL')
+        restored['process']['objects'][suffix]['end'] += 1
+        self.assertEqual(compare_states(state, restored)['status'], 'BASH_USER_SEMANTICS_DIFFER')
+        restored['process']['objects'][suffix]['next'] = undo
+        with self.assertRaisesRegex(ValueError, 'cycle'):
+            validate_state(restored)
+
     def test_graph_id_renumbering_preserves_semantic_view(self):
         source = generated_state();objects = source['process']['objects']
         rename = {name: name.rsplit(':', 1)[0] + ':' + str(int(name.rsplit(':', 1)[1]) + 100) for name in objects}

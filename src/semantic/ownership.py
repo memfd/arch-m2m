@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import select
 import signal
+import sys
 import time
 
 from .errors import OwnershipError, UnsupportedState
@@ -210,12 +211,16 @@ class CaptureFreeze:
             need(time.monotonic() < deadline, 'Owned source freezer did not settle')
             time.sleep(.01)
 
+    def assert_membership(self):
+        need(ProcessGuard._identity(self.group) == self.identity, 'Capture cgroup changed')
+        expected = {guard.pid for guard in self.guards}
+        members = {int(pid) for pid in (self.group / 'cgroup.procs').read_text().split()}
+        need(members == expected, 'Capture must own the complete application group')
+
     def __enter__(self):
         need(ProcessGuard._identity(self.group) == self.identity, 'Capture cgroup changed')
         need('frozen 0' in (self.group / 'cgroup.events').read_text(), 'Source is already frozen')
-        expected = {guard.pid for guard in self.guards}
-        need({int(value) for value in (self.group / 'cgroup.procs').read_text().split()} == expected,
-             'Capture must own the complete application group')
+        self.assert_membership()
         try:
             epoch = object()
             for guard in self.guards:
@@ -232,14 +237,15 @@ class CaptureFreeze:
             for stop in reversed(self.stops):
                 stop.detach()
             self.wait(1)
+            self.assert_membership()
             for guard in self.guards:
                 guard.assert_quiescent()
             return self
         except BaseException:
-            self.__exit__(None, None, None)
+            self.__exit__(*sys.exc_info())
             raise
 
-    def __exit__(self, *unused):
+    def __exit__(self, exc_type, exc, traceback):
         failure = None
         try:
             for stop in reversed(self.stops):
@@ -251,8 +257,13 @@ class CaptureFreeze:
             try:
                 if self.requested:
                     need(ProcessGuard._identity(self.group) == self.identity, 'Cannot thaw a replaced cgroup')
-                    (self.group / 'cgroup.freeze').write_text('0')
-                    self.wait(0)
+                    try:
+                        if exc_type is None:
+                            self.assert_membership()
+                    finally:
+                        (self.group / 'cgroup.freeze').write_text('0')
+                        self.wait(0)
+                        self.requested = False
             finally:
                 for guard in self.guards:
                     guard.registers = None

@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: MIT
-.TH ARCH-M2M 7 "2026-11-20" "arch-m2m 0.3.0" "Miscellaneous Information"
+.TH ARCH-M2M 7 "2026-11-20" "arch-m2m 0.5.0" "Miscellaneous Information"
 .SH NAME
 arch-m2m \- managed native tmux checkpoint architecture and limits
 .SH DESCRIPTION
@@ -98,7 +98,7 @@ string is insufficient. A package rebuild can differ even when it has the same
 upstream version. Disabling CPU checks does not translate machine instructions
 or repair saved runtime dispatch pointers.
 .PP
-New snapshots capture the twelve control files used by their toolkit profile.
+New snapshots capture the control files registered by their toolkit profile.
 Verification checks both the saved copies and initialized runtime copies.
 This preserves the required version; it does not automatically execute or
 install control code from an old snapshot. Retain required capability-parent

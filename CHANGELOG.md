@@ -2,6 +2,22 @@
 
 [Русский](CHANGELOG-ru.md)
 
+## 0.5.0
+
+- Contain semantic worker cancellation, check publication and frozen membership, and unwind incomplete constructor startup.
+- Restore file ownership and in-scope hardlinks in native projections. Refuse a configured, absent history file in a new capture or selected restore.
+- Preserve and compare Readline settings and active keymaps, traverse large arrays and undo lists iteratively, and reconstruct small tmux layouts.
+- Exercise public semantic migration in a manual CI workflow. Enforce comparison exit status, fixture metadata, the Actions lock and the selected Python interpreter. [Release notes](docs/wiki/Release-0-5-0.md)
+
+## 0.4.0
+
+- Guard native save with an independent freezer watchdog. It retains the operation lock, drains the worker cgroup after cancellation, and thaws the original application group.
+- Verify every saved non-ELF mapped-data file independently of the host copy. Check the CRIU file inventory, aliases, hashes, modes and interpreter against the package profile before use in either backend.
+- Publish semantic captures from a synchronized, private directory on the destination filesystem using an atomic no-replace rename.
+- Record per-process seccomp admission in resource graph version 2. Schema 1 remains readable by `inspect` and `verify`; restoration requires a fresh capture with evidence of the disabled mode.
+- Make source checks, source archives and AUR recipe generation use the reviewed `SOURCE-FILES` inventory. On a Git checkout the inventory must also match the index.
+- Allow the exact historical 0.3.0 native checkpoint toolkit as data after verification against its known digest. New native operations use the current initialized toolkit. See the [native upgrade procedure](docs/administrators/ARCHITECTURE.md).
+
 ## 0.3.0
 
 - Expose `arch-m2m new/capture/inspect/verify/restore/attach` and a separate

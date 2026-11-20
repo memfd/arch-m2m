@@ -111,7 +111,8 @@ def fixture(base=0x10000000):
     for name in ['openfile', 'startfile']:
         global_(name, main)
     for name, value in [('currmenu', 1), ('we_are_running', 1), ('using_utf8', 1),
-                        ('tabsize', 8), ('as_an_at', 1), ('editwincols', 90), ('editwinrows', 21)]:
+                        ('tabsize', 8), ('as_an_at', 1), ('editwincols', 90), ('editwinrows', 21),
+                        ('from_x', 2), ('till_x', 16), ('has_more', 1), ('is_shorter', 0), ('sequel_column', 8)]:
         global_(name, value)
     global_('original_state', {'c_iflag': 1280, 'c_oflag': 5, 'c_cflag': 191,
                                'c_lflag': 35387, 'c_line': 0, 'c_cc': [0] * 32,
@@ -154,9 +155,10 @@ class Target(Arena):
         raise AssertionError('Fixture has no syntax')
 
     def redraw(self):
-        # The real native renderer changes this transient mode; apply restores it.
-        field = nano.variable(nano.load_layout(), 'as_an_at')
-        self.write(self.base + field['address'], b'\0')
+        # A final short, empty bar clobbers the data row's rendering state.
+        for name in ('as_an_at', 'from_x', 'till_x', 'has_more', 'is_shorter', 'sequel_column'):
+            field = nano.variable(nano.load_layout(), name)
+            self.write(self.base + field['address'], int(name == 'is_shorter').to_bytes(field['size'], 'little'))
 
 
 class NanoSemanticTests(unittest.TestCase):

@@ -15,7 +15,7 @@ BASH_SHA='c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d'
 TMUX_SHA='f4d25f698c2eae25b742ad8a6d4cb8c7c5309a6ebf586e4e541fc9655de10660'
 NANO_SHA='6e4c1da52005cc20b4d2514382e7a5d416ec0fe3afc9d8d212de0454b12e6e0c'
 ROLES={'/usr/bin/bash':BASH_SHA,'/usr/bin/tmux':TMUX_SHA,'/usr/bin/nano':NANO_SHA}
-TOOLKIT_FILES=['host_control.py','host_init.py','host_restore_hook.py','snapshot_worker.py','native_client.py','nano_stat_rebind.py','nano93-stat-layout.json','filesystem_bundle.py','runtime_file_profile.py','package_manifest.py','bash_idle_profile.py','bash-idle-layout.json']
+TOOLKIT_FILES=['save_guard.py','host_control.py','host_init.py','host_restore_hook.py','snapshot_worker.py','native_client.py','nano_stat_rebind.py','nano93-stat-layout.json','filesystem_bundle.py','runtime_file_profile.py','package_manifest.py','bash_idle_profile.py','bash-idle-layout.json']
 def need(ok,msg):
     if not ok:raise RuntimeError(msg)
 def sha(p):
@@ -155,7 +155,7 @@ def bash_histfile(pid):
     finally:m.close()
 
 def file_fingerprint(path):
-    path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NOATIME)
+    path=Path(path);fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NOATIME|os.O_NONBLOCK)
     try:
         before=os.fstat(fd);need(not os.listxattr(fd),'Extended attributes/ACLs need a separate small-file profile');need(stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<=before.st_size<=MAX_FILE,'Small file exceeds supported snapshot bound or has hard links')
         with os.fdopen(os.dup(fd),'rb') as f:d=hashlib.file_digest(f,'sha256').hexdigest()
@@ -169,7 +169,7 @@ def logical_file(value,cwd):
     return path
 
 def files(owner,rows,checkpoint):
-    cfg=read(Path(owner['instance'])/'config.private.json');selected={};absent=[];nanos=[];histories=[]
+    cfg=read(Path(owner['instance'])/'config.private.json');selected={};nanos=[];histories=[]
     for item in cfg['data_mounts']:
         if not item['readonly']:
             p=Path(item['target']);selected[str(p)]={'role':item['kind']}
@@ -181,8 +181,8 @@ def files(owner,rows,checkpoint):
             name=bash_histfile(r['pid'])
             if not name or name==b'/dev/null':continue
             path=logical_file(name,cwd);histories.append({'pid':r['pid'],'filename':blob(name),'logical':str(path)})
-            if path.exists():selected[str(path)]={'role':'saved_history'}
-            else:absent.append(str(path))
+            need(path.exists(), 'Configured HISTFILE is absent and cannot be projected privately; create it before capture, unset HISTFILE or use /dev/null')
+            selected[str(path)]={'role':'saved_history'}
         elif r['exe']=='/usr/bin/nano':
             m=nano_stat_rebind.Memory(r['pid'])
             try:state=nano_stat_rebind.inspect(m,layout)
@@ -214,7 +214,7 @@ def files(owner,rows,checkpoint):
         item['saved_relative']=str(target.relative_to(filesystem))
     for n in nanos:
         path=filesystem/'nano'/('file-%d.private.json'%n['pid']);path.parent.mkdir(mode=0o700,exist_ok=True);write(path,n);n['snapshot_relative']=str(path.relative_to(filesystem))
-    return {'files':selected,'absent_histfiles':sorted(set(absent)),'histories':histories,'nano_snapshots':[{k:n[k] for k in ['pid','snapshot_relative']} for n in nanos]}
+    return {'files':selected,'absent_histfiles':[],'histories':histories,'nano_snapshots':[{k:n[k] for k in ['pid','snapshot_relative']} for n in nanos]}
 
 def capture_toolkit(checkpoint):
     """Keep the exact small control sources required by this checkpoint."""
@@ -234,11 +234,14 @@ def verify_toolkit_capture(checkpoint,profile):
 
 def snapshot(owner,checkpoint):
     checkpoint=Path(checkpoint);need(checkpoint.parent==BASE/'checkpoints' and checkpoint.is_dir(),'Checkpoint outside owned directory')
-    rows,proof=resources(owner);admission=bash_idle_profile.admit(rows);cfg=read(Path(owner['instance'])/'config.private.json');runtime=Path(cfg['restore_criu_runtime']);need(sha(runtime/'bin/criu')==CRIU_SHA,'CRIU executable differs')
+    rows,proof=resources(owner);admission=bash_idle_profile.admit(rows);cfg=read(Path(owner['instance'])/'config.private.json');runtime=Path(cfg['restore_criu_runtime'])
+    need(runtime == BASE/'criu-runtime', 'Unexpected CRIU runtime path')
+    runtime_file_profile.verify_pinned_criu(runtime)
     report={'schema':'arch-m2m-native-checkpoint-v1','status':'PREFLIGHT','source_case':cfg['source_case_logical'],'source_instance':owner['instance'],'application_count':len(rows),'source_processes':rows,'root_pid':owner['server_inner_pid'],'leave_running':True,'early_ctty_source_profile':proof,'bash_admission':admission,'runtime_file_profile':runtime_file_profile.capture([r['pid'] for r in rows]),'filesystem_root_profile':{'mode':stat.S_IMODE(os.stat('/').st_mode),'uid':0,'gid':0},'criu_binary_sha256':CRIU_SHA,'criu_runtime':str(runtime),'capability_parent_manifest_sha256':cfg['manifest_sha256'],'capability_validation_gate_sha256':cfg['validation_gate_sha256']}
     package=subprocess.run(['/usr/bin/python3','-I',str(BASE/'runtime/package_manifest.py')],input=json.dumps({'paths':[p for p,e in report['runtime_file_profile']['files'].items() if e['elf']]}),capture_output=True,text=True,check=True)
     report['toolkit_profile']=capture_toolkit(checkpoint);report['toolkit_bundle_schema']='arch-m2m-native-toolkit-v1'
     report['package_profile']=json.loads(package.stdout);report['projection_profile']=files(owner,rows,checkpoint);report['filesystem_asset_paths']=['fs']+(['nano'] if (checkpoint/'filesystem/nano').exists() else [])
+    report['filesystem_inventory_version']=filesystem_bundle.INVENTORY_VERSION
     report['filesystem_inventory']=filesystem_bundle.inventory(checkpoint/'filesystem',report['filesystem_asset_paths']);write(checkpoint/'manifest.private.json',report)
     data=checkpoint/'mapped-data';data.mkdir(mode=0o700)
     for e in report['runtime_file_profile']['files'].values():

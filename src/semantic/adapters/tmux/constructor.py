@@ -51,6 +51,11 @@ def construct_owned(context, state, *, before_spawn=None, after_spawn=None):
         for window_index, link in enumerate(session['links']):
             window_ref = link['window']
             window = objects[window_ref]
+            # Use a horizontal strip during construction. Each spawn leaves
+            # one column in the previous pane plus a separator; the newest
+            # pane retains all the remaining room. This also preserves tmux's
+            # native pane-list order for the final custom layout.
+            build_width = max(window['sx'], 2 * len(window['panes']) - 1)
             for pane_index, pane_ref in enumerate(window['panes']):
                 pane = objects[pane_ref]
                 step = {'ordinal': ordinal, 'session': session_ref, 'window': window_ref, 'pane': pane_ref,
@@ -65,20 +70,15 @@ def construct_owned(context, state, *, before_spawn=None, after_spawn=None):
                     ['/usr/bin/bash', '--noprofile', '--norc', '-i'],
                 ], 'Only trusted no-startup-file interactive Bash constructors are supported')
                 if pane_index:
-                    # Split the largest current pane, then arrange a harmless
-                    # temporary tiled layout before the next spawn.
-                    rows = command(['list-panes', '-t', '@' + str(mapping['windows'][window_ref]),
-                                    '-F', '#{pane_id}|#{pane_width}|#{pane_height}']).splitlines()
-                    choices = [row.split('|') for row in rows]
-                    choice = max(choices, key=lambda row: int(row[1]) * int(row[2]))
-                    orientation = '-h' if int(choice[1]) >= 2 * int(choice[2]) else '-v'
-                    args = ['split-window', '-d', orientation, '-t', choice[0], *common, *shell]
+                    previous = mapping['panes'][window['panes'][pane_index - 1]]
+                    args = ['split-window', '-d', '-h', '-l', str(build_width - 2 * pane_index),
+                            '-t', '%' + str(previous), *common, *shell]
                 elif window_index:
                     args = ['new-window', '-d', '-t', '$%d:%d' % (mapping['sessions'][session_ref], link['index']),
                             '-n', text(window['name']), *common, *shell]
                 else:
                     args = ['new-session', '-d', '-s', text(session['name']), '-n', text(window['name']),
-                            '-x', str(window['sx']), '-y', str(window['sy'] + 1), *common, *shell]
+                            '-x', str(build_width), '-y', str(window['sy'] + 1), *common, *shell]
                 if before_spawn:
                     before_spawn(step)
                 fields = command(args).split('|')
@@ -95,16 +95,21 @@ def construct_owned(context, state, *, before_spawn=None, after_spawn=None):
                     after_spawn(step, actual)
                 ordinal += 1
                 if pane_index == 0:
-                    command(['resize-window', '-t', '@' + str(wid), '-x', str(window['sx']), '-y', str(window['sy'])])
+                    command(['resize-window', '-t', '@' + str(wid), '-x', str(build_width), '-y', str(window['sy'])])
                     if window_index == 0 and link['index'] != 0:
                         command(['move-window', '-s', '@' + str(wid), '-t', '$%d:%d' % (sid, link['index'])])
-                else:
-                    command(['select-layout', '-t', '@' + str(wid), 'tiled'])
             body = layout_string(state, window['layout'], mapping['panes'])
             checksum = 0
             for char in body.encode('ascii'):
                 checksum = (((checksum >> 1) | ((checksum & 1) << 15)) + char) & 65535
-            command(['select-layout', '-t', '@' + str(wid), '%04x,' % checksum + body])
+            layout = '%04x,' % checksum + body
+            command(['select-layout', '-t', '@' + str(wid), layout])
+            if build_width != window['sx']:
+                # layout_parse first installs a topology that can fit the saved
+                # dimensions. Restore the manual window size as well and reapply
+                # its exact cell dimensions after tmux's resize adjustments.
+                command(['resize-window', '-t', '@' + str(wid), '-x', str(window['sx']), '-y', str(window['sy'])])
+                command(['select-layout', '-t', '@' + str(wid), layout])
             command(['select-pane', '-t', '%' + str(mapping['panes'][window['active']])])
         selected = next(link for link in session['links'] if link['index'] == session['current'])
         command(['select-window', '-t', '@' + str(mapping['windows'][selected['window']])])

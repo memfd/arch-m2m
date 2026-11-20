@@ -174,7 +174,9 @@ def process_id(pid):
 def file_fingerprint(path, filename=None):
     path = Path(path)
     require(path.resolve(strict=True) == path and path.is_absolute(), 'Backing path must have no symlink components')
-    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NOATIME | os.O_CLOEXEC)
+    require(stat_module.S_ISREG(path.lstat().st_mode), 'Backing file must be a regular single-link file')
+    # O_NONBLOCK also covers a replacement by a FIFO between lstat and open.
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_NOATIME | os.O_CLOEXEC)
     with os.fdopen(descriptor, 'rb') as stream:
         before = os.fstat(stream.fileno())
         require(stat_module.S_ISREG(before.st_mode) and before.st_nlink == 1 and
@@ -194,11 +196,19 @@ def file_fingerprint(path, filename=None):
             'dev': after.st_dev, 'ino': after.st_ino, 'stat_fields': raw}
 
 
+def seccomp_mode(status):
+    """Admit only tasks whose kernel explicitly reports disabled seccomp."""
+    require(status.get('Seccomp') == '0', 'Unsupported or unknown seccomp policy')
+    require(status.get('Seccomp_filters', '0') == '0', 'Unexpected active seccomp filters')
+    return int(status['Seccomp'])
+
+
 def capture_process(pid, guards):
     guard = guards[pid]
     guard.assert_quiescent()
     proc = stat(pid)
     status = fields(pid)
+    mode = seccomp_mode(status)
     executable = os.readlink(f'/proc/{pid}/exe')
     require(executable in ROLES and guard.exe_sha256 == ROLES[executable][1], 'Unsupported process role/ELF')
     require(status['Uid'].split() == status['Gid'].split() == ['0'] * 4 and status['Groups'].split() == ['0'],
@@ -231,7 +241,7 @@ def capture_process(pid, guards):
             'pty': 'pty:' + str(os.minor(proc['tty_nr'])) if proc['tty_nr'] else None,
             'cwd': blob(os.fsencode(cwd)), 'argv': [blob(value) for value in argv],
             'startup_environment': [blob(value) for value in environment],
-            'exe_sha256': guard.exe_sha256, 'umask': int(status['Umask'], 8),
+            'exe_sha256': guard.exe_sha256, 'umask': int(status['Umask'], 8), 'seccomp_mode': mode,
             'descriptors': descriptor_profile(pid, ROLES[executable][0]),
             'rlimits': {str(number): list(resource.prlimit(pid, number)) for number in range(16)},
             'nice': os.getpriority(os.PRIO_PROCESS, pid), 'scheduler': os.sched_getscheduler(pid),
@@ -270,8 +280,13 @@ def capture_tty(pid, index):
         os.close(descriptor)
 
 
-def validate_graph(graph):
-    require(isinstance(graph, dict) and graph.get('schema') == 1, 'Unsupported resource schema')
+def validate_graph(graph, *, allow_unattested=False):
+    require(isinstance(graph, dict) and type(graph.get('schema')) is int, 'Unsupported resource schema')
+    legacy = graph['schema'] == 1
+    if legacy:
+        require(allow_unattested, 'Resource schema 1 lacks source seccomp evidence; recapture with the current tool')
+    else:
+        require(graph['schema'] == 2, 'Unsupported resource schema')
     require(set(graph) == {'schema', 'root', 'processes', 'ptys', 'files', 'clocks'}, 'Unknown resource graph fields')
     require(isinstance(graph['clocks'], dict) and set(graph['clocks']) == {'monotonic_ns', 'boottime_ns'} and
             all(type(value) is int and 0 < value < 1 << 63 for value in graph['clocks'].values()),
@@ -303,11 +318,16 @@ def validate_graph(graph):
                                                        for x in tty['termios']['flags']), 'Invalid termios flags')
         require(len(unblob(tty['termios']['cc'], 19)) == 19 and 0 <= tty['termios']['line'] <= 255,
                 'Invalid termios character encoding')
+    process_fields = {'id', 'role', 'virtual_pid', 'parent', 'sid', 'pgid', 'foreground_pgid', 'pty',
+                      'cwd', 'argv', 'startup_environment', 'exe_sha256', 'umask', 'descriptors', 'rlimits',
+                      'nice', 'scheduler', 'scheduler_priority', 'oom_score_adj', 'signal_masks', 'capabilities'}
+    if not legacy:
+        process_fields.add('seccomp_mode')
     for node in nodes:
-        require(set(node) == {'id', 'role', 'virtual_pid', 'parent', 'sid', 'pgid', 'foreground_pgid', 'pty',
-                             'cwd', 'argv', 'startup_environment', 'exe_sha256', 'umask', 'descriptors', 'rlimits',
-                             'nice', 'scheduler', 'scheduler_priority', 'oom_score_adj', 'signal_masks', 'capabilities'},
-                'Unknown or incomplete process resource fields')
+        require(set(node) == process_fields, 'Unknown or incomplete process resource fields')
+        if not legacy:
+            require(type(node['seccomp_mode']) is int and node['seccomp_mode'] == 0,
+                    'Unsupported source seccomp policy')
         logical_id(node['id'])
         require(node['role'] in ['tmux', 'bash', 'nano'], 'Unsupported application kind')
         require(node['exe_sha256'] == next(value[1] for value in ROLES.values() if value[0] == node['role']),
@@ -449,7 +469,7 @@ def capture_graph(root_pid, guards):
     own, target = offsets('self'), offsets(root_pid)
     clocks = {'monotonic_ns': time.clock_gettime_ns(time.CLOCK_MONOTONIC) - own['monotonic'] + target['monotonic'],
               'boottime_ns': time.clock_gettime_ns(time.CLOCK_BOOTTIME) - own['boottime'] + target['boottime']}
-    return validate_graph({'schema': 1, 'root': process_id(root_pid),
+    return validate_graph({'schema': 2, 'root': process_id(root_pid),
                            'processes': nodes, 'ptys': list(terminals.values()), 'files': [], 'clocks': clocks})
 
 
@@ -492,6 +512,8 @@ def apply_kernel_resources(graph, guards):
         guard.assert_unpublished_target()
         require(guard.pid == node['virtual_pid'] and guard.exe_sha256 == node['exe_sha256'],
                 'Target guard differs from resource application identity')
+    for node in graph['processes']:
+        seccomp_mode(fields(guards[node['virtual_pid']].pid))
     for node in graph['processes']:
         guard = guards[node['virtual_pid']]
         for number, limits in node['rlimits'].items():

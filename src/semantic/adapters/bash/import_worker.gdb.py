@@ -125,7 +125,10 @@ try:
   assert call('shopt_setopt','int(*)(const char*,int)','%s,%d'%(json.dumps(actualname),int(bool(row['value']))))==0;settings['shopt']+=1
  for row in plan['config_tables']['boolean_varlist']:
   assert call('rl_variable_bind','int(*)(const char*,const char*)','%s,%s'%(json.dumps(row['name']),json.dumps('on'if row['value']else'off')))==0;settings['readline_booleans']+=1
- for idx in fixed:inf.write_memory(addresses[idx],records[idx])
+ # A foreground constructor needs only its own Enter binding. Leave the new
+ # Bash's native fixed maps in place until it is waiting for the actual child.
+ if mode=='prompt':
+  for idx in fixed:inf.write_memory(addresses[idx],records[idx])
  phase='builtins'
  builtin_pointer=scalar('shell_builtins');builtin_stride=layout['struct builtin']['size'];builtin_rows={}
  for index in range(scalar('num_shell_builtins')):
@@ -201,11 +204,11 @@ try:
   addr,size=symbol('_rl_tty_chars');assert size==len(raw);inf.write_memory(addr,raw)
 
  # Terminal initialization may bind stty controls; exact saved user bindings take precedence.
- for ref,idx in plan['object_ids'].items():
-  if '/keymap:'in ref:inf.write_memory(addresses[idx],records[idx])
- for entry in plan['globals']:
-  if entry['group']=='readline_keymap_aliases':inf.write_memory(roots[entry['name']][0],root_expected[entry['name']])
  if mode=='prompt':
+  for ref,idx in plan['object_ids'].items():
+   if '/keymap:'in ref:inf.write_memory(addresses[idx],records[idx])
+  for entry in plan['globals']:
+   if entry['group']=='readline_keymap_aliases':inf.write_memory(roots[entry['name']][0],root_expected[entry['name']])
   prompt=plan['prompt_object'];assert call('rl_set_prompt','int(*)(const char*)','(char*)%d'%(0 if prompt is None else addresses[prompt]))==0
   call('rl_forced_update_display','int(*)(void)','')
  # Native setup routines may change transient command status; preserve the source visible status last.
@@ -230,7 +233,8 @@ try:
    else:assert actual==expected,('TTY field mismatch',name,f['name'])
  for name,row in {n:plan['integer_arrays'][n]for n in ['ifs_cmap','ifs_firstc']}.items():
   a,n=symbol(name);assert bytes(inf.read_memory(a,n))==decoded(row)
- for name,idx in plan['fixed_keymaps'].items():assert bytes(inf.read_memory(addresses[idx],len(records[idx])))==records[idx]
+ if mode=='prompt':
+  for name,idx in plan['fixed_keymaps'].items():assert bytes(inf.read_memory(addresses[idx],len(records[idx])))==records[idx]
  if mode=='foreground-child':
   # The orchestrator launches only the already verified native Nano argv.
   # Do not add that constructor operation to the imported user history.

@@ -236,8 +236,15 @@ try:
     for reference, obj in objects.items():
         if obj['kind'] == 'keymap':
             index = plan['object_ids'][reference];inferior.write_memory(allocations[index], records[index])
+    for name, ref in state['extension']['keymap_roots'].items():
+        putscalar(name, allocations[plan['object_ids'][ref]] if ref is not None else 0)
+
+    # Bash may free or overwrite the printed-command scratch during parsing.
+    # Its imported storage was deliberately kept unreachable during construction.
     command_ref = state['extension']['string_roots']['the_printed_command_except_trap']
-    putscalar('the_printed_command_except_trap', allocations[plan['object_ids'][command_ref]] if command_ref else 0)
+    command = allocations[plan['object_ids'][command_ref]] if command_ref is not None else 0
+    assert cstring(command) == source_text(command_ref)
+    putscalar('the_printed_command_except_trap', command)
     for trap in state['traps']:
         number, kind = trap['signal'], trap['disposition']
         if kind == 'default':

@@ -1,5 +1,6 @@
 """Manual integration refuses a working machine before invoking any command."""
 import importlib.util
+import os
 from pathlib import Path
 import stat
 import tempfile
@@ -72,9 +73,28 @@ class IntegrationGuards(unittest.TestCase):
             with self.subTest(uid=uid, mode=oct(mode)):
                 inspect(uid, mode)
 
+    def test_seed_staging_preserves_filesystem_metadata_and_hardlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tree = root/'fixtures/checkpoints/sample/filesystem/fs/tmp'
+            tree.mkdir(parents=True)
+            file = tree/'first';file.write_bytes(b'synthetic fixture')
+            os.link(file, tree/'second')
+            uid = 65534 if os.geteuid() == 0 else os.getuid()
+            gid = 65534 if os.geteuid() == 0 else os.getgid()
+            os.chown(file, uid, gid)
+            (root/'state/checkpoints').mkdir(parents=True)
+            with mock.patch.object(harness, 'STATE', root/'state'):
+                harness.stage_checkpoints(root/'fixtures', ['sample'])
+            copy = root/'state/checkpoints/sample/filesystem/fs/tmp'
+            self.assertEqual(((copy/'first').stat().st_uid,(copy/'first').stat().st_gid), (uid,gid))
+            self.assertTrue((copy/'first').samefile(copy/'second'))
+            self.assertFalse(file.samefile(copy/'first'))
+
     def test_privileged_workflow_is_manual_and_ref_restricted(self):
         workflow = (ROOT / '.github/workflows/synthetic-criu.yml').read_text()
         self.assertIn('workflow_dispatch:', workflow)
+        self.assertNotIn('test -f /var/lib/arch-m2m-ci/fixture/fixture.json', workflow)
         self.assertNotIn('pull_request:', workflow)
         self.assertNotIn('pull_request_target:', workflow)
         self.assertNotIn('push:', workflow)

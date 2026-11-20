@@ -69,20 +69,32 @@ class Exporter:
   oid,new=self.new('function',ptr)
   if new:self.objects[oid].update(source_symbols=sorted(names),target_binding='resolve_semantic_equivalent_in_target_build')
   return oid
- def undo(self,ptr):
-  if not ptr:return None
-  key=('undo',ptr)
-  if key in self.active:raise ValueError('Cycle in undo chain')
-  oid,new=self.new('undo',ptr)
-  if not new:return oid
-  if self.serial['undo']>100000:raise ValueError('Oversized undo graph')
-  self.active.add(key)
-  try:
-   code=self.field(ptr,'UNDO_LIST','what');start=self.field(ptr,'UNDO_LIST','start');end=self.field(ptr,'UNDO_LIST','end')
-   if code not in (0,1,2,3) or not -1<=start<=10**9 or not -1<=end<=10**9:raise ValueError('Invalid undo scalar')
-   self.objects[oid].update(code=code,start=start,end=end,text=self.string(self.field(ptr,'UNDO_LIST','text')),next=self.undo(self.field(ptr,'UNDO_LIST','next')))
-  finally:self.active.remove(key)
-  return oid
+ def undo(self, ptr):
+  first = None
+  previous = None
+  visited = set()
+  while ptr:
+   if ptr in visited:
+    raise ValueError('Cycle in undo chain')
+   visited.add(ptr)
+   oid, fresh = self.new('undo', ptr)
+   if first is None:
+    first = oid
+   if previous is not None:
+    previous['next'] = oid
+   if not fresh:
+    break  # A history entry may share a previously exported suffix.
+   if self.serial['undo'] > 100000:
+    raise ValueError('Oversized undo graph')
+   def field(name):
+    return self.field(ptr, 'UNDO_LIST', name)
+   code, start, end = field('what'), field('start'), field('end')
+   if code not in (0, 1, 2, 3) or not -1 <= start <= 10**9 or not -1 <= end <= 10**9:
+    raise ValueError('Invalid undo scalar')
+   previous = self.objects[oid]
+   previous.update(code=code, start=start, end=end, text=self.string(field('text')), next=None)
+   ptr = field('next')
+  return first
  def history_entry(self,ptr):
   if not ptr:return None
   oid,new=self.new('history_entry',ptr)
@@ -222,8 +234,27 @@ class ShellExporter(Exporter):
   return oid
  def array(self,ptr):
   return self.record(ptr,'ARRAY','indexed_array',{'head':self.array_element,'lastref':self.array_element})
- def array_element(self,ptr):
-  return self.record(ptr,'ARRAY_ELEMENT','array_element',{'value':self.string,'next':self.array_element,'prev':self.array_element})
+ def array_element(self, ptr):
+  # Reserve each ID once, then fill its fields. Both directions of the ring
+  # (including the sentinel and any cached lastref) retain the same aliases.
+  pending = []
+  def reserve(address):
+   if not address:
+    return None
+   reference, fresh = self.new('array_element', address)
+   if fresh:
+    pending.append((address, reference))
+   return reference
+
+  root = reserve(ptr)
+  while pending:
+   address, reference = pending.pop()
+   def field(name):
+    return self.field(address, 'ARRAY_ELEMENT', name)
+   fields = {'ind': field('ind'), 'value': self.string(field('value')),
+             'next': reserve(field('next')), 'prev': reserve(field('prev'))}
+   self.objects[reference].update(source_type='ARRAY_ELEMENT', fields=fields)
+  return root
  def alias(self,ptr):return self.record(ptr,'alias_t','alias',{'name':self.string,'value':self.string})
  def hashed_path(self,ptr):return self.record(ptr,'PATH_DATA','hashed_path',{'path':self.string})
  def compspec(self,ptr):

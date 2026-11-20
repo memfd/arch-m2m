@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: MIT
-.TH ARCH-M2M 8 "2026-11-20" "arch-m2m 0.3.0" "System Administration"
+.TH ARCH-M2M 8 "2026-11-20" "arch-m2m 0.5.0" "System Administration"
 .SH NAME
 arch-m2m \- export application data and construct fresh native tmux trees
 .SH SYNOPSIS
@@ -252,6 +252,11 @@ User attributes, ACLs, file capabilities and custom per-file labels are refused.
 Processes must have an unconfined native context and no exec/fscreate/sockcreate/
 keycreate override. The subsequent local native CRIU proof checks exact file
 labels and all available process LSM context attributes again.
+.PP
+Resource graph version 2 records the observed seccomp mode for every process.
+Capture and restore require the disabled mode on source and target.
+Version 1 can be inspected and verified offline; its security evidence is
+reported as unrecorded. Recapture the running source before restoring.
 .SH CPU PORTABILITY
 Semantic reconstruction avoids reusing source CPU-dependent runtime state.
 Target binaries must still be runnable on the target CPU. Qualification is

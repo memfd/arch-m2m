@@ -49,17 +49,17 @@ def descriptor(reader, value, expected_format):
 
 class Bundle:
     """Verified application index with bounded lazy state/stream reads."""
-    def __init__(self, path):
-        self._load(ArchiveReader(path))
+    def __init__(self, path, *, allow_unattested=False):
+        self._load(ArchiveReader(path), allow_unattested=allow_unattested)
 
-    def _load(self, reader):
+    def _load(self, reader, *, allow_unattested=False):
         self.reader = reader
         self.manifest = self.reader.manifest
         require(set(self.manifest) == MANIFEST_FIELDS and self.manifest['backend'] == BACKEND
                 and self.manifest['coverage'] == COVERAGE, 'Unsupported semantic manifest contract')
         source_metadata(self.manifest['source'])
-        self.resources = resources.validate_graph(self.reader.read_json(
-            descriptor(self.reader, self.manifest['resources'], 'json')))
+        graph = self.reader.read_json(descriptor(self.reader, self.manifest['resources'], 'json'))
+        self.resources = resources.validate_graph(graph, allow_unattested=allow_unattested)
         self.nodes = {node['id']: node for node in self.resources['processes']}
         rows = self.manifest['applications']
         require(isinstance(rows, list) and len(rows) == len(self.nodes), 'Application coverage count differs')
@@ -116,7 +116,10 @@ class Bundle:
         require(used == set(self.reader.files), 'Bundle contains unclaimed sections')
         self.verified = True
         return {'status': 'SEMANTIC_BUNDLE_VERIFIED', 'applications': count,
-                'sections': len(used), 'native_restore_tested': False}
+                'sections': len(used), 'native_restore_tested': False,
+                'resource_schema': self.resources['schema'],
+                'source_seccomp_evidence': ('unrecorded' if self.resources['schema'] == 1
+                                            else 'recorded-disabled')}
 
 
 class _PendingReader(ArchiveReader):
@@ -142,8 +145,8 @@ class _PendingReader(ArchiveReader):
                         'Pending compressed section differs')
 
 
-def verify_bundle(path):
-    return Bundle(path).verify()
+def verify_bundle(path, *, allow_unattested=False):
+    return Bundle(path, allow_unattested=allow_unattested).verify()
 
 
 def export_bundle(provider, path):

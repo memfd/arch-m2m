@@ -58,13 +58,20 @@ class LinuxProviderTests(unittest.TestCase):
                 with self.assertRaises(InvalidState):linux.transaction_guard(case, owner, bundle, 'bash', 'a' * 64)
 
     def test_fresh_guard_cannot_enroll_arbitrary_owned_process(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(linux, 'ProcessGuard') as guard:
+        with tempfile.TemporaryDirectory() as directory, patch.object(linux, 'ProcessGuard', autospec=True) as guard:
             case = Path(directory);node = {'id': 'process:201', 'virtual_pid': 201, 'exe_sha256': 'a' * 64}
             with self.assertRaises(InvalidState):linux.fresh_guard(case, node)
             self.assertFalse((case / 'fresh').exists());guard.assert_not_called()
             (case / 'fresh').mkdir();(case / 'fresh/process_201').touch()
-            linux.fresh_guard(case, node)
+            guard.return_value.pid = node['virtual_pid']
+            with patch.object(linux.resources, 'fields', return_value={'Seccomp': '0'}) as status:
+                self.assertIs(linux.fresh_guard(case, node), guard.return_value)
+                status.assert_called_once_with(node['virtual_pid'])
             self.assertEqual(guard.call_args.kwargs['publication_marker'], case / 'semantic-activated.json')
+            with patch.object(linux.resources, 'fields', return_value={'Seccomp': '2'}):
+                with self.assertRaisesRegex(InvalidState, 'seccomp'):
+                    linux.fresh_guard(case, node)
+            guard.return_value.close.assert_called_once()
 
     def test_full_tmux_stream_tails_must_match(self):
         node = {'id': 'process:101', 'role': 'tmux'}
@@ -119,33 +126,13 @@ class LinuxProviderTests(unittest.TestCase):
             (case / 'runtime.lock').unlink();(case / 'runtime.lock').symlink_to(case / 'other')
             with self.assertRaises(OSError):linux.open_runtime_lock(case)
 
-    def test_killed_export_worker_releases_only_its_own_new_freeze(self):
-        with tempfile.TemporaryDirectory() as directory:
-            case = Path(directory);group = case / 'group';group.mkdir()
-            (group / 'cgroup.freeze').write_text('0');(group / 'cgroup.events').write_text('frozen 0\n')
-            def killed(*args, **kwargs):
-                (group / 'cgroup.freeze').write_text('1')
-                raise subprocess.TimeoutExpired('owned export worker', 900)
-            factory = types.SimpleNamespace(case=case, assert_owned=lambda: None, run=killed)
-            with patch.object(linux, 'app_group', return_value=group), patch.object(linux, 'freeze') as thaw:
-                with self.assertRaises(subprocess.TimeoutExpired):linux.run_worker(factory, 'export', output=case / 'capture')
-                thaw.assert_called_once_with(group, 0)
-
-    def test_export_lease_never_thaws_an_initial_or_replaced_cgroup(self):
-        with tempfile.TemporaryDirectory() as directory:
-            case = Path(directory);group = case / 'group';group.mkdir()
-            (group / 'cgroup.freeze').write_text('1');(group / 'cgroup.events').write_text('frozen 1\n')
-            from unittest.mock import Mock
-            factory = types.SimpleNamespace(case=case, assert_owned=lambda: None, run=Mock())
-            with patch.object(linux, 'app_group', return_value=group), patch.object(linux, 'freeze') as thaw:
-                with self.assertRaisesRegex(InvalidState, 'already frozen'):linux.run_worker(factory, 'export')
-                thaw.assert_not_called();factory.run.assert_not_called()
-            (group / 'cgroup.freeze').write_text('0');(group / 'cgroup.events').write_text('frozen 0\n')
-            factory.run.return_value = types.SimpleNamespace(stdout='{}')
-            with patch.object(linux, 'app_group', return_value=group), patch.object(linux, 'freeze') as thaw, \
-                 patch.object(linux.ProcessGuard, '_identity', side_effect=[{'dev': 1, 'ino': 2}, {'dev': 1, 'ino': 3}]):
-                with self.assertRaisesRegex(InvalidState, 'was replaced'):linux.run_worker(factory, 'export')
-                thaw.assert_not_called()
+    def test_worker_delegates_freezer_ownership_to_guarded_namespace_runner(self):
+        from unittest.mock import Mock
+        factory = types.SimpleNamespace(case=Path('/owned'), run=Mock(
+            return_value=types.SimpleNamespace(stdout='{}')))
+        for action, policy in [('export', 'export'), ('materialize', None)]:
+            linux.run_worker(factory, action)
+            self.assertEqual(factory.run.call_args.kwargs['freeze_policy'], policy)
 
     def transaction_fixture(self, case):
         from unittest.mock import Mock

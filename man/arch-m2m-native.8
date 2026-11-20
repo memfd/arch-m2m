@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: MIT
-.TH ARCH-M2M-NATIVE 8 "2026-11-20" "arch-m2m 0.3.0" "System Administration"
+.TH ARCH-M2M-NATIVE 8 "2026-11-20" "arch-m2m 0.5.0" "System Administration"
 .SH NAME
 arch-m2m-native \- access and checkpoint a managed native Arch tmux instance
 .SH SYNOPSIS
@@ -216,6 +216,11 @@ After detaching clients and finishing unsupported jobs, save and later restore:
   sudo arch-m2m native verify before\-reboot\-1
   sudo arch-m2m native restore before\-reboot\-1 \-\-name work\-2 \-\-use
 .fi
+.SH FILE PROJECTIONS
+Private files retain their ownership and supported hardlink relationships.
+A link extending outside the covered set is refused. Before a new native save,
+provide an existing regular history file, unset HISTFILE, or use /dev/null.
+A selected checkpoint declaring a named but absent history file cannot be restored safely.
 .SH LIMITATIONS
 The original CRIU backend is not a CPU-independent capture format.
 Its Intel-to-AMD portability is not established by passing
@@ -226,6 +231,16 @@ Active SSH/TCP connections, arbitrary programs in panes, background jobs,
 active Bash scripts/functions/loops/traps, unsupported descriptors and
 uncoordinated external file writers are outside this profile. Ordinary use
 of such programs in tmux is possible, but save will refuse unsupported state.
+.PP
+If HISTFILE names a file, that file must exist before native capture.
+Unset HISTFILE, an empty value and /dev/null are also admitted.
+A checkpoint recording an absent named history file can be a capability
+parent but cannot itself be restored.
+.PP
+Version 2 of the native filesystem inventory preserves owners, modes,
+modification times, symbolic links and regular-file hardlink groups within
+each private tree. Links crossing projection boundaries are refused.
+Older inventories can attest only the metadata that was recorded.
 .PP
 Only bounded saved history/editor files are bundled. Project files, SSH keys,
 remote services and the whole VM are not backed up. Changes in RAM after the

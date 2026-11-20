@@ -23,6 +23,7 @@ import sys
 import tempfile
 import time
 
+from .lifecycle import run_worker_tree
 from .factory import Factory, identity, namespaces, sha, stat_pid, write_private
 from ..codec import unblob
 from ..errors import OwnershipError, UnsupportedState
@@ -114,21 +115,16 @@ def validate_ctty(graph):
 
 
 def verify_criu(runtime):
-    runtime = Path(runtime).resolve(strict=True)
+    from runtime.runtime_file_profile import ClosureError, verify_pinned_criu
+    runtime = Path(runtime)
     need(runtime == BASE / 'criu-runtime' or runtime == HOST_BASE / 'runtime/criu-runtime',
          'Native checkpoint runtime is outside owned software scope')
-    if runtime.is_relative_to(HOST_BASE):owned_host_root()
-    need(sha(runtime / 'bin/criu') == CRIU_SHA, 'Unqualified CRIU binary')
-    metadata = read(runtime / 'runtime-manifest.json')
-    need(metadata['binary_sha256'] == CRIU_SHA, 'CRIU closure manifest differs')
-    need(sha(metadata['interpreter']['path']) == metadata['interpreter']['sha256'], 'CRIU interpreter differs')
-    for entry in metadata['libraries']:
-        path = Path(entry['runtime_file'])
-        need(not path.is_absolute() and '..' not in path.parts, 'Unsafe CRIU library path')
-        actual = runtime / path
-        need(actual.stat().st_size == entry['bytes'] and sha(actual) == entry['sha256'], 'CRIU library differs')
-    expected = '#!/bin/sh\ncriu_private_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexport LD_LIBRARY_PATH="$criu_private_root/lib"\nexec "$criu_private_root/bin/criu" "$@"\n'
-    need((runtime / 'run-criu').read_text() == expected, 'CRIU launcher differs')
+    if runtime.is_relative_to(HOST_BASE):
+        owned_host_root()
+    try:
+        verify_pinned_criu(runtime)
+    except ClosureError as error:
+        raise OwnershipError(str(error)) from error
     return runtime
 
 
@@ -430,7 +426,7 @@ def snapshot_owned(factory, destination, resource_graph, *, runtime_dir):
                    'import json;print(json.dumps(_snapshot_inner(sys.argv[2],sys.argv[3])))',
                    str(code_root()), str(factory.case), str(destination)]
         try:
-            result = factory.run(command, capture_output=True, text=True, timeout=220)
+            result = factory.run(command, capture_output=True, text=True, timeout=220, freeze_policy='dump')
         except subprocess.CalledProcessError as error:
             with (destination / 'snapshot-worker-error.log').open('w') as stream:
                 os.chmod(stream.fileno(), 0o600)
@@ -659,12 +655,12 @@ class RestoredCase:
              namespaces(root)['pid'] == owner['inner_namespaces']['pid'] and
              namespaces(root)['time'] == owner['app_time_namespace'], 'Restored application root identity changed')
 
-    def run(self, arguments, **kwargs):
+    def run(self, arguments, *, freeze_policy=None, **kwargs):
         self.assert_owned()
         command = ['/usr/bin/nsenter', '--target', str(self.owner['init_pid']), '--mount', '--uts', '--ipc', '--net',
                    '--time=/proc/' + str(self.owner['root_outer_pid']) + '/ns/time', '--pid', '--root', '--wd',
                    '--', *map(str, arguments)]
-        return subprocess.run(command, check=True, **kwargs)
+        return run_worker_tree(self, command, freeze_policy, kwargs)
 
     def thaw(self):
         self.assert_owned();freeze(self.owner['app_cgroup'], 0)

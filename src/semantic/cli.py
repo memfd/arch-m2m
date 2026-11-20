@@ -57,9 +57,9 @@ def main(argv=None):
                                    'owned namespace', 'verified Nano startup configuration',
                                    'fresh native target', 'independent native checkpoint proof']}
     elif args.action == 'verify':
-        result = backend.verify_bundle(args.bundle)
+        result = backend.verify_bundle(args.bundle, allow_unattested=True)
     elif args.action == 'inspect':
-        bundle = backend.Bundle(args.bundle)
+        bundle = backend.Bundle(args.bundle, allow_unattested=True)
         proof = bundle.verify()
         result = {**proof, 'backend': bundle.manifest['backend'],
                   'source': bundle.manifest['source'],

@@ -8,10 +8,13 @@ import shutil
 import stat
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'runtime'))
+import runtime_file_profile
+
 STATE = Path('/srv/arch-m2m/native')
 OWNER = 'arch-m2m-native-runtime-v1\n'
 PROFILE = 'arch-x86_64-20261116.json'
-CRIU_PROFILE = 'criu-116e56b-fds64-earlyctty.json'
+CRIU_PROFILE = runtime_file_profile.CRIU_PROFILE
 
 
 class BootstrapError(RuntimeError):
@@ -37,7 +40,13 @@ def asset_paths():
 
 
 def read_profile(metadata, name):
-    result = json.loads((metadata / 'profiles' / name).read_text())
+    path = metadata / 'profiles' / name
+    if name == CRIU_PROFILE:
+        try:
+            return runtime_file_profile.read_criu_profile(path)
+        except runtime_file_profile.ClosureError as error:
+            raise BootstrapError(str(error)) from error
+    result = json.loads(path.read_text())
     require(result.get('schema') == 1, 'Unsupported package profile schema')
     return result
 
@@ -48,51 +57,11 @@ def regular_file(path):
     return mode
 
 
-def checked_relative(value):
-    path = Path(value)
-    require(not path.is_absolute() and path.parts and '..' not in path.parts,
-            'Unsafe relative path in package profile')
-    return path
-
-
 def verify_criu(root, profile):
-    """Compare against shipped pins, not hashes supplied by an arbitrary bundle."""
-    root = Path(root)
-    require(root.is_absolute() and root.resolve(strict=True) == root and root.is_dir(),
-            'CRIU directory must be absolute and have no symlinked ancestors')
-    expected_files = profile['files']
-    expected_links = profile['symlinks']
-    require('bin/criu' in expected_files and 'runtime-manifest.json' in expected_files,
-            'Incomplete shipped CRIU profile')
-    actual = set()
-    for directory, subdirs, names in os.walk(root, followlinks=False):
-        for name in subdirs + names:
-            path = Path(directory) / name
-            if path.is_symlink() or not path.is_dir():
-                actual.add(str(path.relative_to(root)))
-    require(actual == set(expected_files) | set(expected_links),
-            'CRIU closure membership differs from the validated profile')
-    for name, entry in expected_files.items():
-        path = root / checked_relative(name)
-        require(path.parent.resolve(strict=True).is_relative_to(root),
-                'CRIU file escapes its closure')
-        mode = regular_file(path)
-        require(stat.S_IMODE(mode) == entry['mode'] and path.stat().st_size == entry['bytes'],
-                'CRIU file size/mode differs: ' + name)
-        require(sha(path) == entry['sha256'], 'CRIU file hash differs: ' + name)
-    for name, target in expected_links.items():
-        path = root / checked_relative(name)
-        require(path.is_symlink() and os.readlink(path) == target,
-                'CRIU library alias differs: ' + name)
-        resolved = path.resolve(strict=True)
-        require(resolved.is_relative_to(root) and str(resolved.relative_to(root)) in expected_files,
-                'CRIU alias must resolve to a verified internal file')
-    require(sha(root / 'bin/criu') == profile['binary_sha256'], 'CRIU binary pin differs')
-    interpreter = profile['interpreter']
-    require(sha(interpreter['path']) == interpreter['sha256'],
-            'Installed ELF interpreter differs from the validated CRIU profile')
-    return {'status': 'PINNED_CRIU_CLOSURE_MATCH', 'files': len(expected_files),
-            'symlinks': len(expected_links)}
+    try:
+        return runtime_file_profile.check_criu_closure(root, profile)
+    except runtime_file_profile.ClosureError as error:
+        raise BootstrapError(str(error)) from error
 
 
 def verify_sources(library, metadata):
@@ -188,8 +157,12 @@ def initialize(library, metadata, criu_root, state=STATE):
     state.mkdir(mode=0o700)  # Exclusive ownership; no recursive mkdir of arbitrary parents.
     initialized = False
     try:
-        for name in ['runtime', 'bin', 'checkpoints', 'instances', 'verifications']:
+        for name in ['runtime', 'profiles', 'bin', 'checkpoints', 'instances', 'verifications']:
             (state / name).mkdir(mode=0o700)
+        # The pinned state runtime stays usable independently of package layout.
+        trusted = state / 'profiles' / CRIU_PROFILE
+        shutil.copy2(metadata / 'profiles' / CRIU_PROFILE, trusted)
+        runtime_file_profile.read_criu_profile(trusted)
         for name in pins:
             shutil.copy2(library / 'runtime' / name, state / 'runtime' / name)
         for name in ['arch-m2m', 'arch-m2m-control']:
@@ -214,6 +187,18 @@ def initialize(library, metadata, criu_root, state=STATE):
         if not initialized:
             # Only this newly and exclusively created directory is removed.
             shutil.rmtree(state)
+
+
+def require_current_toolkit(metadata):
+    """The packaged launcher must not run checkpoint operations with stale code."""
+    try:
+        verify_sources(STATE, metadata)
+    except (BootstrapError, OSError) as error:
+        raise BootstrapError(
+            'The initialized native toolkit differs from this package. '
+            'Keep the instance and its checkpoint chain; follow the native upgrade '
+            'procedure in docs/administrators/ARCHITECTURE.md before save, verify or restore.'
+        ) from error
 
 
 def frontend():

@@ -739,13 +739,16 @@ def apply_plan(plan, target):
                 target.write(addresses[name], bytes(data))
                 need(bytes(target.read(addresses[name], len(data))) == bytes(data), 'Native Nano allocation readback differs')
     target.redraw()
-    # titlebar/bottombars temporarily select message-string NUL rendering.
-    # nano.c's main loop had already selected buffer-data rendering before the
-    # saved input read; our out-of-band redraw must restore that continuation.
-    key = 'global-as_an_at'
-    target.write(addresses[key], bytes(blocks[key]))
-    need(bytes(target.read(addresses[key], len(blocks[key]))) == bytes(blocks[key]),
-         'Nano post-redraw input presentation state differs')
+    # draw_all_subwindows runs outside the saved input loop. In addition
+    # to changing NUL presentation, nano's display_string updates its current
+    # row bounds and wrapping flags while drawing the title and bottom bars.
+    # Restore these scalars before resuming the blocked editor.
+    for name in ('as_an_at', 'from_x', 'till_x', 'has_more', 'is_shorter', 'sequel_column'):
+        key = 'global-' + name
+        saved = bytes(blocks[key])
+        target.write(addresses[key], saved)
+        need(bytes(target.read(addresses[key], len(saved))) == saved,
+             'Nano post-redraw input presentation state differs: ' + name)
     target.assert_owned()
     return {'status': 'NANO_NATIVE_GRAPH_IMPORTED', 'allocations': len(blocks) - len(plan.globals),
             'global_writes': len(plan.globals), 'source_addresses_used': False,

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from semantic.adapters.tmux import validation
 from semantic.adapters.tmux.binary import write_native_grids
-from semantic.adapters.tmux.constructor import layout_string
+from semantic.adapters.tmux.constructor import construct_owned, layout_string
 from semantic.adapters.tmux.exporter import Exporter
 from semantic.adapters.tmux.memory import PROFILE_PATH, TypedReader, TmuxStateError, verify_restart_poll
 from semantic.adapters.tmux.state import SCHEMA, blob, unblob, encode_cell, decode_cells, command_text
@@ -108,6 +108,52 @@ def public_state():
                          'paste_next_index': 0, 'paste_next_order': 0, 'paste_num_automatic': 0, 'message_next': 0},
             'grids': grids, 'coverage': {'source_calls_executed': False, 'source_addresses_exported': False,
                                         'native_callbacks_recreated': True, 'all_allocated_cells': True}}
+
+
+def narrow_window(horizontal):
+    """A valid 3x2 horizontal pair or 1x5 vertical triple of panes."""
+    state = public_state()
+    objects = state['objects']
+    window = objects['window:5']
+    count = 2 if horizontal else 3
+    width, height = (3, 2) if horizontal else (1, 5)
+    pane_width, pane_height = (1, 2) if horizontal else (1, 1)
+    panes = [f'pane:{7 + i}' for i in range(count)]
+    leaves = [f'layout:{1 + i}' for i in range(count)]
+    window.update(sx=width, sy=height, panes=panes, z_index=list(panes))
+    root = objects['layout:0']
+    root.update(type=0 if horizontal else 1, pane=None, children=leaves)
+    root['geometry'].update(sx=width, sy=height)
+    original = copy.deepcopy(objects['pane:7'])
+    for i, (ref, leaf) in enumerate(zip(panes, leaves)):
+        pos = {'sx': pane_width, 'sy': pane_height,
+               'xoff': i * 2 if horizontal else 0, 'yoff': 0 if horizontal else i * 2}
+        objects[leaf] = {'kind': 'layout', 'type': 2, 'pane': ref, 'children': [], 'flags': 0, 'geometry': pos}
+        pane = copy.deepcopy(original)
+        objects[ref] = pane
+        options = f'options:{5+i}'
+        pane.update(native_id=7+i, options=options, process=f'process:{101+i}', pty=f'pty:{2+i}', **pos)
+        objects[options] = copy.deepcopy(objects['options:5'])
+        for k, field in enumerate(['base', 'status_screen']):
+            ident = 2*i+k
+            screen_id, grid_id = f'screen:{ident}', f'grid:{ident}'
+            screen = copy.deepcopy(objects[f'screen:{k}'])
+            screen['grid'] = grid_id
+            objects[screen_id] = screen
+            pane[field] = screen_id
+            grid = copy.deepcopy(state['grids'][k]); grid['id'] = grid_id
+            if k == 0:
+                grid.update(sx=pane_width, sy=pane_height)
+                screen.update(tabs=blob(bytes((pane_width+7)//8)), rlower=pane_height-1)
+                pane['active_screen'] = screen_id
+            if i == 0:
+                state['grids'][ident] = grid
+            else:
+                state['grids'].append(grid)
+                state['screens'].append(screen_id)
+    state['panes'] = panes
+    state['counters']['next_window_pane_id'] = 7+count
+    return state
 
 
 def empty_rows(state):
@@ -254,6 +300,49 @@ class TmuxSemanticTests(unittest.TestCase):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
     @unittest.skipUnless(shutil.which('gcc'), 'Native bridge compile requires a C compiler and zlib headers')
+    def test_constructor_can_split_tight_windows_then_restore_exact_layout(self):
+        class Constructor:
+            pid = 100
+            fresh_target = True
+            workdir = '/root'
+            def __init__(self):
+                self.sizes = {}
+                self.layouts = []
+            def assert_owned(self):
+                pass
+            def run_tmux(self, args):
+                if args[0] == 'new-session':
+                    self.width = int(args[args.index('-x')+1])
+                    self.height = int(args[args.index('-y')+1])-1
+                    self.sizes[0] = self.width
+                    return '100|$0|@0|%0|101|/dev/pts/0'
+                if args[0] == 'resize-window':
+                    self.width = int(args[args.index('-x')+1])
+                    self.height = int(args[args.index('-y')+1])
+                if args[0] == 'split-window':
+                    self_id = int(args[args.index('-t')+1][1:])
+                    available = self.sizes[self_id]
+                    size = int(args[args.index('-l')+1])
+                    if '-h' not in args or not (1 <= size <= available-2):
+                        raise AssertionError('tmux cannot fit both panes and their divider')
+                    self.sizes[self_id] = available - size - 1
+                    child = len(self.sizes)
+                    self.sizes[child] = size
+                    return f'100|$0|@0|%{child}|{101+child}|/dev/pts/{child}'
+                if args[0] == 'select-layout':
+                    self.layouts.append(args[-1])
+                return ''
+
+        for horizontal in (True, False):
+            state = narrow_window(horizontal)
+            context = Constructor()
+            mapping = construct_owned(context, state)
+            window = state['objects']['window:5']
+            self.assertEqual((context.width,context.height), (window['sx'],window['sy']))
+            self.assertEqual(list(mapping['panes']), window['panes'])
+            expected = layout_string(state, window['layout'], mapping['panes'])
+            self.assertEqual(context.layouts[-1].split(',', 1)[1], expected)
+
     def test_native_bridge_compiles_with_checked_abi(self):
         with tempfile.TemporaryDirectory() as temporary:
             result = subprocess.run(['gcc', '-shared', '-fPIC', '-O2', '-march=x86-64', '-mtune=generic',

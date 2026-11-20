@@ -28,5 +28,5 @@ dist: all
 aur-local: dist
 	$(PYTHON) packaging/aur/generate.py --archive "$(DISTDIR)/arch-m2m-$$(cat VERSION).tar.gz" --output-dir "$(DISTDIR)/local-aur" --local
 
-aur-release:
+aur-release: all
 	$(PYTHON) packaging/aur/generate.py --archive "$(DISTDIR)/arch-m2m-$$(cat VERSION).tar.gz" --output-dir "$(DISTDIR)/aur-release" --source-url "$(SOURCE_URL)" --project-url "$(PROJECT_URL)" --maintainer "$(MAINTAINER)"

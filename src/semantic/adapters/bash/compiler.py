@@ -11,6 +11,24 @@ from .profile import ADAPTER
 
 
 class NativePlan(FullPlan):
+    def __init__(self, proc):
+        super().__init__(proc)
+        self.pending_pointers = []
+
+    def ptr(self, index, offset, reference):
+        # FullPlan builds all objects. Resolve links only after every object
+        # has its allocation ID, including forward links and circular arrays.
+        if reference is not None:
+            self.pending_pointers.append((index, offset, reference))
+
+    def build(self, heap_only=False):
+        super().build(heap_only)
+        for index, offset, ref in self.pending_pointers:
+            target = self.external(ref) if self.objects[ref]['kind'] == 'function' else self.ids[ref]
+            self.relocations.append([index, offset, target])
+        self.pending_pointers.clear()
+        return self
+
     def add(self, reference):
         if reference is None or reference in self.ids:
             return self.ids.get(reference)
@@ -32,7 +50,7 @@ def plan_import(state):
     plan = NativePlan(proc).build(heap_only=True)
     mode = state['mode']
     selected = {}
-    groups = {'history', 'readline_line_requires_continuation', 'readline_functions',
+    groups = {'history', 'readline_line_requires_continuation', 'readline_functions', 'shell_builtin_continuation',
               'readline_kill_ring', 'variables_requires_special_backing_globals',
               'shell_tables', 'positional_parameters', 'directory_stack',
               'jobs_requires_pid_mapping', 'background_pid_cache_requires_pid_mapping'}
@@ -67,12 +85,14 @@ def plan_import(state):
                           'group': 'historical_process_identity'}
     if mode == 'foreground-child':
         omitted = {'readline_line_requires_continuation', 'jobs_requires_pid_mapping',
-                   'background_pid_cache_requires_pid_mapping', 'historical_process_identity'}
+                   'background_pid_cache_requires_pid_mapping', 'historical_process_identity',
+                   'shell_builtin_continuation', 'readline_keymap_aliases'}
         selected = {name: entry for name, entry in selected.items()
                     if entry['group'] not in omitted
                     and not (entry['group'] == 'readline_scalars_requires_continuation'
                              and name not in ['rl_editing_mode', 'rl_insert_mode'])
-                    and name not in ['rl_last_func', 'rl_executing_keyseq', 'rl_executing_macro']}
+                    and name not in ['rl_last_func', 'rl_executing_keyseq', 'rl_executing_macro',
+                                     'the_printed_command_except_trap']}
     if mode == 'prompt':
         selected['pidstat_table'] = {'name': 'pidstat_table', 'kind': 'bytes',
                                      'storage': state['integer_arrays']['pidstat_table'],

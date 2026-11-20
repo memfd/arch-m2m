@@ -1,17 +1,18 @@
 {
   "profile": "arch-x86_64-20261116",
   "toolkit_files": {
-    "host_control.py": "4761cd2e290666ed8b1887f809bf3e3e9e96b673d2a5acc634970c216ad7f6a9",
-    "host_init.py": "c8efe30311f42afd194997c07240bce23ac6e05c77ea7c9eb874e602c4ad8e8b",
-    "host_restore_hook.py": "4e3d062f55a63405a3aaeb5592953b2e158fc3d0e8f38bbb1f5092d226615126",
-    "snapshot_worker.py": "8f52e449f105280e841b2f97f4f1feff3369d48c2d2dac1df2b4f38303483f84",
-    "native_client.py": "ecee34c30804a0f36e847367635f8e86086bb6774aa67e1eee856d4304da118c",
-    "nano_stat_rebind.py": "acf623f2240429fa3e9aaf593adb2918e4ef1973a35fb2117429da4e8a55e371",
-    "nano93-stat-layout.json": "aa279cf87e5368de391a0db429f2b160473c22f1ac56e7ae98d60b5d494b2785",
-    "filesystem_bundle.py": "73804bfd2708e8cf039230ce5ebf2988ed99f165d4ab8004f450e13760b9b014",
-    "runtime_file_profile.py": "dcfa48374718647ecc6b4c2b963db95b61327cca8117a23fe68dac449b881718",
-    "package_manifest.py": "7f7517e4ce0d992958f7e93f1c9f65ce4c1ea8006c85e132f1b2eb63728cc720",
+    "bash-idle-layout.json": "5132bc626eadb898b2ee75cebff5fc0fca82e48792f03d0c8ac6c81893ec5931",
     "bash_idle_profile.py": "526ff8658ccf4d00adbbee91ffa61e554383819d5a738d8ad14317d580c48bc4",
-    "bash-idle-layout.json": "5132bc626eadb898b2ee75cebff5fc0fca82e48792f03d0c8ac6c81893ec5931"
+    "filesystem_bundle.py": "68173c692391e18b83af36f8c785cf0861f831609469a71b68d91e331c1b99ba",
+    "host_control.py": "2e9662c38296d2046ad7c816d26628051439e88200428c3ee989a518db2f4190",
+    "host_init.py": "6c7b6186e57dfe3b60427341400373d5cde5f838df9c089057da361690d06ac0",
+    "host_restore_hook.py": "4e3d062f55a63405a3aaeb5592953b2e158fc3d0e8f38bbb1f5092d226615126",
+    "nano93-stat-layout.json": "aa279cf87e5368de391a0db429f2b160473c22f1ac56e7ae98d60b5d494b2785",
+    "nano_stat_rebind.py": "acf623f2240429fa3e9aaf593adb2918e4ef1973a35fb2117429da4e8a55e371",
+    "native_client.py": "12b995f2a6a55ad2921337080fe08d25befc6575b9b9c87da43c70738e1b839c",
+    "package_manifest.py": "7f7517e4ce0d992958f7e93f1c9f65ce4c1ea8006c85e132f1b2eb63728cc720",
+    "runtime_file_profile.py": "b302606f3f8ce4e592fe40433035474a28dfcac4434e3ee01950bfbc4da7fa5d",
+    "save_guard.py": "7067be7a4176ec8a3d66d663694f52a4389e34c3ba96bfc938af3267fab585ab",
+    "snapshot_worker.py": "697f4aa0bed7c07cf7e00c5858954b323855d65b31b98b5801a8dc409396b133"
   }
 }

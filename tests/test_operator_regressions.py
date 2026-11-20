@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import stat
 import sys
 import tempfile
 import types
@@ -68,6 +70,102 @@ class OperatorRegression(unittest.TestCase):
         control.ensure_dir(self.base / 'ordinary/child', uid=os.getuid(), gid=os.getgid())
         self.assertTrue((self.base / 'ordinary/child').is_dir())
 
+    def test_native_tree_copy_and_restore_preserve_owners_times_and_aliases(self):
+        source = self.base / 'source'
+        tmp = source / 'fs/tmp'
+        nested = tmp / 'sub'
+        config = source / 'nano/configs'
+        nested.mkdir(parents=True); config.mkdir(parents=True)
+        original = tmp / 'one'
+        original.write_bytes(b'common inode')
+        os.link(original, nested/'two')
+        link = tmp / 'dangling'
+        link.symlink_to('missing-relative-file')
+        (config/'root.rc').write_bytes(b'# fixture')
+        os.link(config/'root.rc', config/'second.rc')
+        uid = 65534 if os.geteuid() == 0 else os.getuid()
+        gid = 65534 if os.geteuid() == 0 else os.getgid()
+        stamp = 1_678_123_456_123_456_789
+        for path in (nested, original, link, config/'root.rc'):
+            os.chown(path, uid, gid, follow_symlinks=False)
+            os.utime(path, ns=(stamp, stamp), follow_symlinks=False)
+        original.chmod(0o640)
+        captured = self.base / 'captured'
+        items = control.filesystem_bundle.copy(source, captured, ['fs', 'nano'])
+        self.assertEqual(items['fs/tmp/one']['hardlink_group'], 'fs/tmp/one')
+        control.check_link_domains(items)
+        manifest = {'filesystem_asset_paths':['fs','nano'], 'filesystem_inventory':items,
+                    'filesystem_inventory_version':2}
+        restored = self.base/'private'
+        alias = self.base/'alias'
+        control.project_filesystem(captured, restored, alias, manifest)
+        for path in (restored/'tmp/sub', restored/'tmp/one', restored/'tmp/dangling', alias/'nano/configs/root.rc'):
+            info = path.lstat()
+            self.assertEqual((info.st_uid, info.st_gid, info.st_mtime_ns), (uid, gid, stamp))
+        self.assertEqual(stat.S_IMODE((restored/'tmp/one').stat().st_mode), 0o640)
+        self.assertEqual(os.readlink(restored/'tmp/dangling'), 'missing-relative-file')
+        self.assertTrue((alias/'nano/configs/root.rc').samefile(alias/'nano/configs/second.rc'))
+        self.assertTrue((restored/'tmp/one').samefile(restored/'tmp/sub/two'))
+        (restored/'tmp/one').write_bytes(b'changed')
+        self.assertEqual((restored/'tmp/sub/two').read_bytes(), b'changed')
+        self.assertEqual((captured/'fs/tmp/one').read_bytes(), b'common inode')
+        self.assertEqual(original.read_bytes(), b'common inode')
+
+    def test_partial_hardlink_groups_and_unattested_tree_changes_refused(self):
+        source = self.base/'source'
+        folder = source/'fs/tmp';folder.mkdir(parents=True)
+        file = folder/'bytes';file.write_bytes(b'same bytes')
+        outside = self.base/'unprojected'
+        os.link(file, outside)
+        with self.assertRaisesRegex(ValueError, 'outside'):
+            control.filesystem_bundle.copy(source, self.base/'refused', ['fs'])
+        self.assertFalse((self.base/'refused').exists())
+        outside.unlink()
+        other = source/'nano/config';other.parent.mkdir();os.link(file, other)
+        inventory = control.filesystem_bundle.inventory(source, ['fs','nano'])
+        with self.assertRaisesRegex(ValueError, 'crosses'):
+            control.check_link_domains(inventory)
+        other.unlink()
+        other = folder/'other'
+        os.link(file, other)
+        manifest = {'filesystem_asset_paths':['fs'], 'filesystem_inventory_version':2,
+                    'filesystem_inventory':control.filesystem_bundle.inventory(source,['fs'])}
+        stamp = folder.stat().st_mtime_ns
+        other.unlink();shutil.copy2(file, other);os.utime(folder,ns=(stamp, stamp))
+        with self.assertRaisesRegex(ValueError, 'differs from the saved inventory'):
+            control.project_filesystem(source, self.base/'private', self.base/'alias', manifest)
+
+    def test_legacy_inventory_omits_only_unrecorded_directory_mtime(self):
+        source = self.base/'source'
+        folder = source/'fs/tmp';folder.mkdir(parents=True)
+        file = folder/'data';file.write_bytes(b'synthetic')
+        inventory = control.filesystem_bundle.inventory(source, ['fs'], version=1)
+        self.assertNotIn('mtime_ns', inventory['fs/tmp'])
+        self.assertIn('mtime_ns', inventory['fs/tmp/data'])
+        manifest = {'filesystem_asset_paths':['fs'],'filesystem_inventory':inventory}
+        control.project_filesystem(source, self.base/'private', self.base/'alias', manifest)
+        self.assertEqual((self.base/'private/tmp/data').read_bytes(), b'synthetic')
+
+    def test_configured_absent_history_refused_by_capture_and_restore_admission(self):
+        missing = self.base/'new-history'
+        instance = self.base/'instance';instance.mkdir()
+        (instance/'config.private.json').write_text('{"data_mounts":[]}')
+        with mock.patch.object(worker,'BASE',HERE.parent/'src'), \
+                mock.patch.object(worker,'bash_histfile',return_value=b'/root/new-history'), \
+                mock.patch.object(worker,'logical_file',return_value=missing), \
+                self.assertRaisesRegex(RuntimeError,'Configured HISTFILE is absent'):
+            worker.files({'instance':str(instance)},[{'exe':'/usr/bin/bash','pid':1,'cwd_b64':'Lw=='}],self.base/'cp')
+        self.assertFalse(missing.exists())
+        profile = {'histories':[{'logical':'/root/new-history'}],'absent_histfiles':['/root/new-history']}
+        manifest = {'projection_profile':profile,'filesystem_inventory':{}}
+        with self.assertRaisesRegex(ValueError, 'absent HISTFILE'):
+            control.verify_histories(manifest)
+        profile['absent_histfiles'] = []
+        with self.assertRaisesRegex(ValueError, 'no captured regular file'):
+            control.verify_histories(manifest)
+        manifest['filesystem_inventory']['fs/root/new-history'] = {'kind':'regular'}
+        control.verify_histories(manifest)
+
     def fake_pin(self):
         group = self.base / 'group'
         group.mkdir()
@@ -80,6 +178,21 @@ class OperatorRegression(unittest.TestCase):
         return types.SimpleNamespace(owner=owner, close=mock.Mock(),
                                      _check_processes=mock.Mock(), alive=mock.Mock()), group
 
+    @staticmethod
+    @contextlib.contextmanager
+    def save_lease(group, freeze):
+        lease = types.SimpleNamespace(armed=False, released=False)
+        def arm():
+            lease.armed = True
+            freeze(group, 1)
+        lease.freeze = arm
+        try:
+            yield lease
+        finally:
+            if lease.armed:
+                freeze(group, 0)
+                lease.released = True
+
     def test_freeze_timeout_still_requests_thaw_and_closes_lock(self):
         pin, group = self.fake_pin()
         (self.base / 'instances/test').mkdir(parents=True)
@@ -88,8 +201,9 @@ class OperatorRegression(unittest.TestCase):
             calls.append(value)
             if value:
                 raise TimeoutError('owned simulated freezer timeout')
-        with mock.patch.multiple(control, BASE=self.base, owned_base=mock.Mock(),
-                                 exclusive=mock.Mock(), freeze=freeze,
+        with mock.patch.object(control.save_guard, 'guarded_save', return_value=self.save_lease(group, freeze)), \
+             mock.patch.multiple(control, BASE=self.base, owned_base=mock.Mock(),
+                                 exclusive=mock.Mock(),
                                  enter_command=mock.Mock(return_value=types.SimpleNamespace(stdout=''))), \
              mock.patch.object(control.native_client, 'PinnedRuntime', return_value=pin):
             with self.assertRaises(TimeoutError):
@@ -106,8 +220,10 @@ class OperatorRegression(unittest.TestCase):
         calls = []
         command = mock.Mock(side_effect=[types.SimpleNamespace(stdout=''),
                                         subprocess.CalledProcessError(2, ['owned-helper'])])
-        with mock.patch.multiple(control, BASE=self.base, owned_base=mock.Mock(),
-                                 exclusive=mock.Mock(), freeze=lambda _g, value: calls.append(value),
+        with mock.patch.object(control.save_guard, 'guarded_save',
+                               return_value=self.save_lease(group, lambda _, value: calls.append(value))), \
+             mock.patch.multiple(control, BASE=self.base, owned_base=mock.Mock(),
+                                 exclusive=mock.Mock(),
                                  dynamic_owner=mock.Mock(return_value=pin.owner), enter_command=command), \
              mock.patch.object(control.native_client, 'PinnedRuntime', return_value=pin), \
              mock.patch.object(control, 'verify_checkpoint') as verify:
